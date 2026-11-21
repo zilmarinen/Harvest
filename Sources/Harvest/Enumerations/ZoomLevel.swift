@@ -11,7 +11,6 @@ public enum ZoomLevel: CaseIterable,
     case x1
     case x2
     case x4
-    case x8
     
     public var id: String {
         
@@ -20,7 +19,6 @@ public enum ZoomLevel: CaseIterable,
         case .x1: "x1"
         case .x2: "x2"
         case .x4: "x4"
-        case .x8: "x8"
         }
     }
     
@@ -31,7 +29,6 @@ public enum ZoomLevel: CaseIterable,
         case .x1: 4
         case .x2: 8
         case .x4: 16
-        case .x8: 32
         }
     }
 }

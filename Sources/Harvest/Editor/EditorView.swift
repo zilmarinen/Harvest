@@ -62,6 +62,9 @@ internal extension EditorView {
         
         camera.viewport = .init(Float(size.width),
                                 Float(size.height))
+        
+        setNeedsDisplay(.init(origin: .zero,
+                              size: size))
     }
     
     func draw(in view: MTKView) {
