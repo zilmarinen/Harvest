@@ -47,6 +47,7 @@ internal class CursorOverlay: NSControl {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.setButtonType(.momentaryPushIn)
         $0.isBordered = true
+        $0.refusesFirstResponder = true
         $0.target = self
         $0.action = #selector(button(_:))
         $0.bezelColor = cursorMode.color

@@ -114,13 +114,74 @@ internal extension EditorView {
             encoder)
         
         // Debug
-        let triangle = hit.triangle
-        let tiles = [triangle] + triangle.adjacent
+        let width = Double(camera.viewport.x) / lattice / 4.0
+        let height = Double(camera.viewport.y) / lattice / 4.0
+        let bounds = Bounds(min: .init(hit.vector.x - (width / 2.0), 0.0, hit.vector.z - (height / 2.0)),
+                            max: .init(hit.vector.x + (width / 2.0), 0.0, hit.vector.z + (height / 2.0)))
+        
+        render(tiles: bounds,
+               scale: .chunk,
+               encoder: encoder)
+        
+        render(bounds: bounds,
+               encoder: encoder)
+        
+        // MARK: Render
+        
+        encoder.endEncoding()
+        
+        buffer.present(drawable)
+        
+        buffer.commit()
+    }
+    
+    func render(bounds: Bounds,
+                encoder: MTLRenderCommandEncoder) {
+        
+        let color = SIMD4<Float>(1.0, 1.0, 0.0, 1.0)
+        
+        let vertices: [Vertex2D] = [.init(.init(Float(bounds.min.x),
+                                                Float(bounds.min.z)),
+                                                color),
+                                    .init(.init(Float(bounds.max.x),
+                                                Float(bounds.min.z)),
+                                          color),
+                                    .init(.init(Float(bounds.min.x),
+                                                Float(bounds.max.z)),
+                                          color),
+                                    .init(.init(Float(bounds.max.x),
+                                                Float(bounds.max.z)),
+                                          color)]
+        
+        let mesh = Mesh2D(vertices)
+        
+        if !mesh.isEmpty,
+           let meshBuffer = device?.makeBuffer(bytes: mesh.vertices,
+                                               length: mesh.length) {
+            
+            encoder.setVertexBuffer(meshBuffer,
+                                    offset: 0,
+                                    index: 3)
+            
+            encoder.drawPrimitives(type: .triangleStrip,
+                                   vertexStart: 0,
+                                   vertexCount: mesh.vertexCount)
+        }
+    }
+    
+    func render(tiles bounds: Bounds,
+                scale: Scale,
+                encoder: MTLRenderCommandEncoder) {
+        
+        let tiles = Triangle.intersecting(bounds,
+                                          scale,
+                                          lattice)
+        
         let vertices: [Vertex2D] = tiles.flatMap {
             
             let color = SIMD4<Float>(Float(abs($0.x)), Float(abs($0.y)), Float(abs($0.z)), 1.0)
             
-            return $0.vertices().map {
+            return $0.vertices(scale).map {
                 
                 let vector = $0.vector(lattice)
                 
@@ -132,7 +193,8 @@ internal extension EditorView {
         
         let mesh = Mesh2D(vertices)
         
-        if let meshBuffer = device?.makeBuffer(bytes: mesh.vertices,
+        if !mesh.isEmpty,
+           let meshBuffer = device?.makeBuffer(bytes: mesh.vertices,
                                                length: mesh.length) {
             
             encoder.setVertexBuffer(meshBuffer,
@@ -143,14 +205,6 @@ internal extension EditorView {
                                    vertexStart: 0,
                                    vertexCount: mesh.vertexCount)
         }
-        
-        // MARK: Render
-        
-        encoder.endEncoding()
-        
-        buffer.present(drawable)
-        
-        buffer.commit()
     }
 }
 
@@ -217,6 +271,8 @@ internal extension EditorView {
     func update(showGrid value: Bool) {
         
         showGrid = value
+        
+        setNeedsDisplay(bounds)
     }
     
     // MARK: Lattice
@@ -236,5 +292,7 @@ internal extension EditorView {
     func update(zoomLevel value: ZoomLevel) {
         
         camera.zoomLevel = value
+        
+        setNeedsDisplay(bounds)
     }
 }
