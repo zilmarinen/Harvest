@@ -40,5 +40,7 @@ internal extension MTLRenderPipelineDescriptor {
         vertexFunction = library.makeFunction(name: function.vertex)
         
         colorAttachments[0].pixelFormat = .bgra8Unorm
+        
+        depthAttachmentPixelFormat = .depth32Float
     }
 }

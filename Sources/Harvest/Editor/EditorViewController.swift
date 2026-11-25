@@ -20,11 +20,6 @@ public protocol EditorViewDelegate: NSViewController {}
 
 public class EditorViewController: NSViewController {
     
-    private let cursorOverlay = with(CursorOverlay()) {
-        
-        $0.translatesAutoresizingMaskIntoConstraints = false
-    }
-    
     private lazy var editor = with(EditorView()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
@@ -54,52 +49,13 @@ public class EditorViewController: NSViewController {
         
         view.addSubview(editor)
         
-        view.addSubview(cursorOverlay)
-        
         NSLayoutConstraint.activate([
             
             editor.topAnchor.constraint(equalTo: view.topAnchor),
             editor.leftAnchor.constraint(equalTo: view.leftAnchor),
             editor.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            editor.rightAnchor.constraint(equalTo: view.rightAnchor),
-            
-            cursorOverlay.leadingAnchor.constraint(greaterThanOrEqualTo: editor.leadingAnchor),
-            cursorOverlay.trailingAnchor.constraint(equalTo: editor.trailingAnchor,
-                                                    constant: -.padding),
-            cursorOverlay.topAnchor.constraint(greaterThanOrEqualTo: editor.topAnchor),
-            cursorOverlay.bottomAnchor.constraint(equalTo: editor.bottomAnchor,
-                                                  constant: -.padding)
+            editor.rightAnchor.constraint(equalTo: view.rightAnchor)
         ])
-    }
-    
-    override public func viewDidLayout() {
-        
-        super.viewDidLayout()
-        
-        editor.trackingAreas.forEach {
-            
-            editor.removeTrackingArea($0)
-        }
-        
-        let trackingArea = NSTrackingArea(rect: editor.frame,
-                                          options: [.activeInKeyWindow,
-                                                    .mouseMoved],
-                                          owner: self)
-        
-        editor.addTrackingArea(trackingArea)
-    }
-    
-    override public func mouseMoved(with event: NSEvent) {
-        
-        super.mouseMoved(with: event)
-        
-        let point = editor.convert(event.locationInWindow,
-                                   from: nil)
-        
-        cursorOverlay.hitTest = editor.hit(point)
-        editor.hit = editor.hit(point)
-        
-        editor.setNeedsDisplay(editor.bounds)
     }
 }
 

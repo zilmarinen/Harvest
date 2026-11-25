@@ -100,14 +100,14 @@ vertex Fragment gridVertex(uint id [[vertex_id]]) {
 // MARK: Grid Fragment
 
 fragment float4 gridFragment(Fragment in [[stage_in]],
-                             constant float2 &camera [[buffer(0)]],
+                             constant float3 &camera [[buffer(0)]],
                              constant float2 &viewport [[buffer(1)]],
                              constant float &lattice [[buffer(2)]],
                              constant float &drawGrid [[buffer(3)]]) {
     
     float2 pixel = in.position.xy;
     
-    float2 world = (pixel - 0.5 * viewport) / lattice + camera;
+    float2 world = (pixel - 0.5 * viewport) / lattice + camera.xz;
     
     float g = drawGrid > 0.5 ? grid(world,
                                     lattice) : 0.0;
@@ -122,14 +122,14 @@ fragment float4 gridFragment(Fragment in [[stage_in]],
 // MARK: Mesh Vertex
 
 vertex Fragment meshVertex(uint id [[vertex_id]],
-                           constant float2 &camera [[buffer(0)]],
+                           constant float3 &camera [[buffer(0)]],
                            constant float2 &viewport [[buffer(1)]],
                            constant float &lattice [[buffer(2)]],
                            device const Vertex *vertices [[buffer(3)]]) {
 
     Vertex v = vertices[id];
 
-    float2 pixel = (v.position - camera) * lattice + 0.5 * viewport;
+    float2 pixel = (v.position - camera.xz) * lattice + 0.5 * viewport;
 
     float2 clip = (2.0 * float2(pixel.x,
                                 viewport.y - pixel.y) / viewport) - 1.0;

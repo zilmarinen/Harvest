@@ -5,6 +5,7 @@
 //  Created by Zack Brown on 19/11/2026.
 //
 
+import Alluvium
 import Bivouac
 import Deltille
 import Euclid
@@ -15,13 +16,25 @@ import MetalKit
 internal class EditorView: MTKView,
                            MTKViewDelegate {
     
+    //TODO: Remove cursor overlay - used for debugging
+    private let cursorOverlay = with(CursorOverlay()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+    }
+    
+    //TODO: Remove hit - used for debugging
+    internal var hit: HitTest = .init(.zero)
+    
     internal private(set) var showGrid: Bool = true
     
+    override var acceptsFirstResponder: Bool { true }
+    
     private var camera = Camera()
-    internal var hit: HitTest = .init(.zero)
     
     private let gridPipeline: MTLRenderPipelineState
     private let meshPipeline: MTLRenderPipelineState
+    
+    private let depthStencil: MTLDepthStencilState
     
     private let queue: MTLCommandQueue
     private let library: MTLLibrary
@@ -31,10 +44,14 @@ internal class EditorView: MTKView,
         do {
             
             guard let device = MTLCreateSystemDefaultDevice(),
-                  let queue = device.makeCommandQueue() else { throw CocoaError(.featureUnsupported) }
+                  let queue = device.makeCommandQueue(),
+                  let stencil = device.makeDepthStencilState(descriptor: .init(.less,
+                                                                               true)) else { throw CocoaError(.featureUnsupported) }
             
             self.queue = queue
             self.library = try device.makeDefaultLibrary(bundle: .module)
+            self.depthStencil = stencil
+            
             self.gridPipeline = try device.makeRenderPipelineState(descriptor: .init(.grid,
                                                                                      library))
             self.meshPipeline = try device.makeRenderPipelineState(descriptor: .init(.mesh,
@@ -44,6 +61,7 @@ internal class EditorView: MTKView,
                        device: device)
             
             delegate = self
+            depthStencilPixelFormat = .depth32Float
         }
         catch {
             
@@ -53,6 +71,129 @@ internal class EditorView: MTKView,
     
     @available(*, unavailable)
     required public init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    
+    override internal func viewDidMoveToSuperview() {
+        
+        super.viewDidMoveToSuperview()
+        
+        addSubview(cursorOverlay)
+        
+        NSLayoutConstraint.activate([
+            
+            cursorOverlay.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+            cursorOverlay.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                                    constant: -.padding),
+            cursorOverlay.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
+            cursorOverlay.bottomAnchor.constraint(equalTo: bottomAnchor,
+                                                  constant: -.padding)
+        ])
+    }
+    
+    override internal func updateTrackingAreas() {
+        
+        super.updateTrackingAreas()
+        
+        trackingAreas.forEach {
+            
+            removeTrackingArea($0)
+        }
+        
+        let trackingArea = NSTrackingArea(rect: frame,
+                                          options: [.activeInKeyWindow,
+                                                    .mouseMoved],
+                                          owner: self)
+        
+        addTrackingArea(trackingArea)
+    }
+    
+    // MARK: Keyboard Events
+    
+    override func keyDown(with event: NSEvent) {
+         
+        guard !event.isARepeat,
+              let keyCode = KeyCode(rawValue: event.keyCode) else { return }
+        
+        switch keyCode {
+            
+        case .one: update(zoomLevel: .x1)
+        case .two: update(zoomLevel: .x2)
+        case .three: update(zoomLevel: .x4)
+        
+        default:
+            
+            super.keyDown(with: event)
+        }
+    }
+    
+    // MARK: Mouse / Trackpad Events
+    
+    override func mouseUp(with event: NSEvent) {
+        
+        super.mouseUp(with: event)
+        
+        print("mouseUp")
+    }
+    
+    override func rightMouseUp(with event: NSEvent) {
+        
+        super.rightMouseUp(with: event)
+        
+        print("rightMouseUp")
+    }
+    
+    override func mouseDragged(with event: NSEvent) {
+        
+        super.mouseDragged(with: event)
+        
+        print("mouseDragged")
+    }
+    
+    override func rightMouseDragged(with event: NSEvent) {
+        
+        super.rightMouseDragged(with: event)
+        
+        pan(camera: .init(x: event.deltaX,
+                          y: event.deltaY))
+    }
+    
+    override func mouseMoved(with event: NSEvent) {
+        
+        super.mouseMoved(with: event)
+        
+        let point = convert(event.locationInWindow,
+                                   from: nil)
+        
+        self.hit = hit(point)
+        cursorOverlay.hitTest = self.hit
+        
+        setNeedsDisplay(bounds)
+    }
+    
+    override func magnify(with event: NSEvent) {
+        
+        super.magnify(with: event)
+        
+        zoom(camera: event.magnification)
+    }
+    
+    override func scrollWheel(with event: NSEvent) {
+        
+        super.scrollWheel(with: event)
+        
+        guard event.hasPreciseScrollingDeltas,
+              event.phase != [] || event.momentumPhase != [] else {
+            
+            pan(camera: .init(x: event.scrollingDeltaX,
+                              y: 0.0))
+            
+            zoom(camera: event.scrollingDeltaY)
+            
+            return
+        }
+        
+        pan(camera: .init(x: event.scrollingDeltaX,
+                          y: event.scrollingDeltaY))
+    }
 }
 
 internal extension EditorView {
@@ -78,21 +219,17 @@ internal extension EditorView {
         
         encoder.setRenderPipelineState(gridPipeline)
         
-        set(fragmentBytes: camera.position,
-            index: 0,
-            encoder)
+        encoder.set(fragmentBytes: camera.position,
+                    index: 0)
         
-        set(fragmentBytes: camera.viewport,
-            index: 1,
-            encoder)
+        encoder.set(fragmentBytes: camera.viewport,
+                    index: 1)
         
-        set(fragmentBytes: Float(camera.zoomLevel.lattice),
-            index: 2,
-            encoder)
+        encoder.set(fragmentBytes: Float(camera.zoomLevel.lattice),
+                    index: 2)
         
-        set(fragmentBytes: Float(showGrid ? 1.0 : 0.0),
-            index: 3,
-            encoder)
+        encoder.set(fragmentBytes: Float(showGrid ? 1.0 : 0.0),
+                    index: 3)
         
         encoder.drawPrimitives(type: .triangle,
                                vertexStart: 0,
@@ -100,30 +237,19 @@ internal extension EditorView {
         
         // MARK: Scene
         encoder.setRenderPipelineState(meshPipeline)
+        encoder.setDepthStencilState(depthStencil)
         
-        set(vertexBytes: camera.position,
-            index: 0,
-            encoder)
+        encoder.set(vertexBytes: camera.position,
+                    index: 0)
         
-        set(vertexBytes: camera.viewport,
-            index: 1,
-            encoder)
+        encoder.set(vertexBytes: camera.viewport,
+                    index: 1)
         
-        set(vertexBytes: Float(camera.zoomLevel.lattice),
-            index: 2,
-            encoder)
+        encoder.set(vertexBytes: Float(camera.zoomLevel.lattice),
+                    index: 2)
         
         // Debug
-        let width = Double(camera.viewport.x) / lattice / 4.0
-        let height = Double(camera.viewport.y) / lattice / 4.0
-        let bounds = Bounds(min: .init(hit.vector.x - (width / 2.0), 0.0, hit.vector.z - (height / 2.0)),
-                            max: .init(hit.vector.x + (width / 2.0), 0.0, hit.vector.z + (height / 2.0)))
-        
-        render(tiles: bounds,
-               scale: .chunk,
-               encoder: encoder)
-        
-        render(bounds: bounds,
+        render(tiles: .tile,
                encoder: encoder)
         
         // MARK: Render
@@ -135,47 +261,16 @@ internal extension EditorView {
         buffer.commit()
     }
     
-    func render(bounds: Bounds,
+    func render(tiles scale: Scale,
                 encoder: MTLRenderCommandEncoder) {
         
-        let color = SIMD4<Float>(1.0, 1.0, 0.0, 1.0)
+        let triangle = Triangle(hit.vector,
+                                lattice).transpose(.tile, scale)
         
-        let vertices: [Vertex2D] = [.init(.init(Float(bounds.min.x),
-                                                Float(bounds.min.z)),
-                                                color),
-                                    .init(.init(Float(bounds.max.x),
-                                                Float(bounds.min.z)),
-                                          color),
-                                    .init(.init(Float(bounds.min.x),
-                                                Float(bounds.max.z)),
-                                          color),
-                                    .init(.init(Float(bounds.max.x),
-                                                Float(bounds.max.z)),
-                                          color)]
-        
-        let mesh = Mesh2D(vertices)
-        
-        if !mesh.isEmpty,
-           let meshBuffer = device?.makeBuffer(bytes: mesh.vertices,
-                                               length: mesh.length) {
+        let tiles = Set(triangle.vertices().flatMap {
             
-            encoder.setVertexBuffer(meshBuffer,
-                                    offset: 0,
-                                    index: 3)
-            
-            encoder.drawPrimitives(type: .triangleStrip,
-                                   vertexStart: 0,
-                                   vertexCount: mesh.vertexCount)
-        }
-    }
-    
-    func render(tiles bounds: Bounds,
-                scale: Scale,
-                encoder: MTLRenderCommandEncoder) {
-        
-        let tiles = Triangle.intersecting(bounds,
-                                          scale,
-                                          lattice)
+            $0.tiles
+        }) + [.zero]
         
         let vertices: [Vertex2D] = tiles.flatMap {
             
@@ -208,63 +303,48 @@ internal extension EditorView {
     }
 }
 
-private extension EditorView {
-    
-    func set<T>(vertexBytes value: T,
-                index: Int,
-                _ encoder: MTLRenderCommandEncoder) {
-        
-        withUnsafeBytes(of: value) { bytes in
-            
-            guard let base = bytes.baseAddress else { return }
-            
-            encoder.setVertexBytes(base,
-                                   length: bytes.count,
-                                   index: index)
-        }
-    }
-    
-    func set<T>(fragmentBytes value: T,
-                index: Int,
-                _ encoder: MTLRenderCommandEncoder) {
-        
-        withUnsafeBytes(of: value) { bytes in
-            
-            guard let base = bytes.baseAddress else { return }
-            
-            encoder.setFragmentBytes(base,
-                                     length: bytes.count,
-                                     index: index)
-        }
-    }
-}
-
 internal extension EditorView {
  
     func hit(_ point: CGPoint) -> HitTest {
         
         let scale = window?.backingScaleFactor ?? 1.0
-        let viewport = CGSize(width: Double(camera.viewport.x),
-                              height: Double(camera.viewport.y))
-        let position = CGPoint(x: Double(camera.position.x),
-                               y: Double(camera.position.y))
+        let vw = CGFloat(camera.viewport.x)
+        let vh = CGFloat(camera.viewport.y)
+        let cx = CGFloat(camera.position.x)
+        let cy = CGFloat(camera.position.z)
         
-        let pixel = CGPoint(x: point.x * scale,
-                            y: viewport.height - point.y * scale)
+        let px = point.x * scale
+        let py = vh - point.y * scale
         
-        let x = pixel.x - viewport.width / 2.0
-        let y = pixel.y - viewport.height / 2.0
+        let x = (px - vw / 2.0) / lattice + cx
+        let z = (py - vh / 2.0) / lattice + cy
         
-        let vector = Vector(x / CGFloat(lattice) + position.x,
-                            0.0,
-                            y / CGFloat(lattice) + position.y)
-        
-        return .init(vector,
+        return .init(.init(x, 0.0, z),
                      lattice)
     }
 }
 
 internal extension EditorView {
+    
+    // MARK: Camera
+    
+    func pan(camera delta: CGPoint) {
+        
+        camera.position -= .init(x: Float(delta.x / lattice),
+                                 y: 0.0,
+                                 z: Float(delta.y / lattice))
+        
+        setNeedsDisplay(bounds)
+    }
+    
+    func zoom(camera delta: CGFloat) {
+        
+        print("zoom [\(delta)]")
+        
+        //
+        
+        setNeedsDisplay(bounds)
+    }
     
     // MARK: Grid
     

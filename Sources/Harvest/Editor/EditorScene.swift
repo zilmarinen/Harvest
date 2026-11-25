@@ -8,16 +8,25 @@
 import Deltille
 import Lattice
 
-internal class EditorScene {
+internal class EditorScene: LatticeNode<Triangle> {
     
-    private lazy var surface = Surface(lattice)
-    private lazy var water = Water(lattice)
-    
-    private let lattice: Double
+    private(set) internal lazy var surface = Surface(lattice)
+    private(set) internal lazy var water = Water(lattice)
     
     internal init(lattice: Double) {
      
-        self.lattice = lattice
+        super.init(.zero,
+                   .default,
+                   lattice)
+        
+        addChild(surface)
+        addChild(water)
+    }
+    
+    @available(*, unavailable)
+    required public init(from decoder: any Decoder) {
+        
+        fatalError("init(from:) has not been implemented")
     }
 }
 

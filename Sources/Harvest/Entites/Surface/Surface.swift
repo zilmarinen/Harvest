@@ -11,6 +11,11 @@ import Lattice
 
 internal class Surface: VertexLattice<SurfaceChunk, SurfaceVertex> {
     
+    internal var scene: EditorScene? {
+        
+        parent as? EditorScene
+    }
+    
     override func clean(_ chunk: SurfaceChunk,
                         _ sieve: Triangle.Sieve,
                         _ wedge: DataStoreWedge<Triangle.Vertex, SurfaceVertex>) -> CGPath {
