@@ -7,6 +7,9 @@
 
 #include "Harvest.metal"
 
+#ifndef HARVEST_GRID
+#define HARVEST_GRID
+
 // MARK: Constants
 
 constant float lineWidth = 0.1;
@@ -18,6 +21,17 @@ constant float sqrt3m1d2 = 0.36602540378; // sqrt(3.0) - 1.0 / 2.0
 constant float sqrt3m3d6 = 0.211324865;   // abs(sqrt(3.0) - 3.0 / 6.0)
 
 constant float4 background = float4(0.298, 0.2705, 0.2549, 1.0);
+constant float4 tileColor = float4(0.27, 0.37, 0.33, 1.0);
+constant float4 chunkColor = float4(0.51, 0.58, 0.54, 1.0);
+constant float4 regionColor = float4(0.77, 0.65, 0.42, 1.0);
+
+// MARK: Grid Vertex
+
+struct GridVertex {
+    
+    float4 position [[position]];
+    float4 clip;
+};
 
 // MARK: Signed Distance
 
@@ -88,59 +102,54 @@ float grid(float2 worldXZ,
 
 // MARK: Grid Vertex
 
-vertex Fragment gridVertex(uint id [[vertex_id]]) {
+vertex GridVertex gridVertex(uint id [[vertex_id]]) {
     
     //generate a triangle that extends beyond clip space
     float2 position = float2((id << 1) & 2,
                              id & 2);
     
-    return { .position = float4(position * 2.0 - 1.0, 0.0, 1.0) };
+    float4 clip = float4(position * 2.0 - 1.0, 0.0, 1.0);
+    
+    return { .position = clip,
+             .clip = clip };
 }
 
 // MARK: Grid Fragment
 
-fragment float4 gridFragment(Fragment in [[stage_in]],
-                             constant float3 &camera [[buffer(0)]],
-                             constant float2 &viewport [[buffer(1)]],
-                             constant float &lattice [[buffer(2)]],
-                             constant float &drawGrid [[buffer(3)]]) {
+fragment float4 gridFragment(GridVertex in [[stage_in]],
+                             constant FrameUniform &frame [[buffer(0)]],
+                             constant float &lattice [[buffer(1)]],
+                             constant float &drawGrid [[buffer(2)]]) {
     
-    float2 pixel = in.position.xy;
+    float4 world = frame.inverseViewProjection * float4(in.clip.xyz / in.clip.w, 1.0);
     
-    float2 world = (pixel - 0.5 * viewport) / lattice + camera.xz;
+    if (drawGrid < 0.5) {
+            
+        return background;
+    }
     
-    float g = drawGrid > 0.5 ? grid(world,
-                                    lattice) : 0.0;
+    float tile = grid(world.xz,
+                      lattice);
+    float chunk = grid(world.xz,
+                       lattice * 4.0);
+    float region = grid(world.xz,
+                        lattice * 16.0);
     
-    float4 line = float4((1.0 - background) / 2.0);
+    float4 color = background;
 
-    return mix(background,
-               line,
-               g);
+    color = mix(color,
+                tileColor,
+                tile);
+    
+    color = mix(color,
+                chunkColor,
+                chunk);
+    
+    color = mix(color,
+                regionColor,
+                region);
+    
+    return color;
 }
 
-// MARK: Mesh Vertex
-
-vertex Fragment meshVertex(uint id [[vertex_id]],
-                           constant float3 &camera [[buffer(0)]],
-                           constant float2 &viewport [[buffer(1)]],
-                           constant float &lattice [[buffer(2)]],
-                           device const Vertex *vertices [[buffer(3)]]) {
-
-    Vertex v = vertices[id];
-
-    float2 pixel = (v.position - camera.xz) * lattice + 0.5 * viewport;
-
-    float2 clip = (2.0 * float2(pixel.x,
-                                viewport.y - pixel.y) / viewport) - 1.0;
-
-    return { .position = float4(clip, 0.0, 1.0),
-             .color = v.color };
-}
-
-// MARK: Mesh Fragment
-
-fragment float4 meshFragment(Fragment in [[stage_in]]) {
-
-    return in.color;
-}
+#endif

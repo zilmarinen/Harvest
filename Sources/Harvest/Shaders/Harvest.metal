@@ -13,17 +13,38 @@ using namespace metal;
 
 // MARK: Fragment
 
-struct Fragment {
+struct FragmentIn {
     
-    float4 position [[position]];
     float4 color;
+};
+
+// MARK: Frame Uniform
+
+struct FrameUniform {
+    
+    float4x4 viewProjection;
+    
+    float4x4 inverseViewProjection;
+};
+
+// MARK: Object Uniform
+
+struct ObjectUniform {
+    
+    float4x4 model;
 };
 
 // MARK: Vertex
 
-struct Vertex {
+struct VertexIn {
     
-    float2 position;
+    float3 position [[attribute(0)]];
+    float4 color [[attribute(1)]];
+};
+
+struct VertexOut {
+    
+    float4 position [[position]];
     float4 color;
 };
 
