@@ -13,6 +13,15 @@ internal class EditorScene: LatticeNode<Triangle> {
     private(set) internal lazy var surface = Surface(lattice)
     private(set) internal lazy var water = Water(lattice)
     
+    override public var lattice: Double {
+        
+        didSet {
+            
+            surface.lattice = lattice
+            water.lattice = lattice
+        }
+    }
+    
     internal init(lattice: Double) {
      
         super.init(.zero,

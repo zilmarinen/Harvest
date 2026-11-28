@@ -5,15 +5,27 @@
 //  Created by Zack Brown on 19/11/2026.
 //
 
+import Deltille
 import simd
 
 internal struct Camera {
     
-    internal var position: SIMD3<Float> = .zero
+    internal var position: SIMD3<Float> = .zero {
+        
+        didSet {
+            
+            tile = .init(.init(Double(position.x),
+                               0.0,
+                               Double(position.z)),
+                         lattice)
+        }
+    }
     
     internal var viewport: SIMD2<Float> = .zero
     
     internal var zoomLevel: ZoomLevel = .x2
+    
+    internal var tile: Triangle = .zero
 }
 
 internal extension Camera {

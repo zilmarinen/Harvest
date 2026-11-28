@@ -23,8 +23,6 @@ public class EditorViewController: NSViewController {
     private lazy var editor = with(EditorView()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.isPaused = true
-        $0.enableSetNeedsDisplay = true
     }
     
     private weak var dataSource: EditorViewDataSource?
@@ -83,18 +81,5 @@ public extension EditorViewController {
     func update(zoomLevel value: ZoomLevel) {
         
         editor.update(zoomLevel: value)
-    }
-}
-
-// MARK: Surface
-
-public extension EditorViewController {
- 
-    func set(surface biome: Biome,
-             _ elevation: Int,
-             for key: Triangle.Vertex,
-             _ footprint: Set<Triangle.Vertex>? = nil) {
-     
-        //
     }
 }

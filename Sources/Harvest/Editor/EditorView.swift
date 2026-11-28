@@ -16,19 +16,16 @@ import MetalKit
 internal class EditorView: MTKView,
                            MTKViewDelegate {
     
-    override internal var acceptsFirstResponder: Bool {
-        
-        true
-    }
-    
     //TODO: Remove cursor overlay - used for debugging
     private let cursorOverlay = with(CursorOverlay()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
-    //TODO: Remove hit - used for debugging
-    internal var hit: HitTest = .init(.zero)
+    override internal var acceptsFirstResponder: Bool {
+        
+        true
+    }
     
     internal private(set) var showGrid: Bool = true
     
@@ -66,6 +63,8 @@ internal class EditorView: MTKView,
             
             delegate = self
             depthStencilPixelFormat = .depth32Float
+            enableSetNeedsDisplay = true
+            isPaused = true
         }
         catch {
             
@@ -170,8 +169,7 @@ internal extension EditorView {
         let point = convert(event.locationInWindow,
                                    from: nil)
         
-        self.hit = hit(point)
-        cursorOverlay.hitTest = self.hit
+        cursorOverlay.hitTest = hit(point)
         
         setNeedsDisplay(bounds)
     }
@@ -234,43 +232,46 @@ internal extension EditorView {
         
         // MARK: Uniforms
         
-        frameUniform.viewProjection = camera.viewProjection
-        frameUniform.inverseViewProjection = camera.viewProjection.inverse
+        let viewProjection = camera.viewProjection
+        
+        frameUniform.viewProjection = viewProjection
+        frameUniform.inverseViewProjection = viewProjection.inverse
         
         // MARK: Grid
         
         encoder.setRenderPipelineState(gridPipeline)
         
         encoder.set(fragment: frameUniform,
-                    index: 0)
+                    index: .frame)
         
         encoder.set(fragment: Float(camera.zoomLevel.lattice),
-                    index: 1)
+                    index: .lattice)
         
         encoder.set(fragment: Float(showGrid ? 1.0 : 0.0),
-                    index: 2)
+                    index: .showGrid)
         
         encoder.drawPrimitives(type: .triangle,
                                vertexStart: 0,
                                vertexCount: 3)
         
         // MARK: Scene
+        
         encoder.setRenderPipelineState(meshPipeline)
         encoder.setDepthStencilState(depthStencil)
         
         let objectUniform = ObjectUniform()
         
         encoder.set(vertex: frameUniform,
-                    index: 0)
+                    index: .frame)
         
         encoder.set(vertex: objectUniform,
-                    index: 1)
+                    index: .model)
         
         encoder.set(vertex: Float(camera.zoomLevel.lattice),
-                    index: 3)
+                    index: .lattice)
         
         // Debug
-        render(tiles: .tile,
+        render(tiles: .region,
                encoder: encoder)
         
         // MARK: Render
@@ -285,8 +286,7 @@ internal extension EditorView {
     func render(tiles scale: Scale,
                 encoder: MTLRenderCommandEncoder) {
         
-        let triangle = Triangle(hit.vector,
-                                lattice).transpose(.tile, scale)
+        let triangle = camera.tile.transpose(.tile, scale)
         
         let tiles = Set(triangle.vertices().flatMap {
             
@@ -315,7 +315,7 @@ internal extension EditorView {
                                                length: mesh.length) {
             
             encoder.set(vertex: meshBuffer,
-                        index: 2)
+                        index: .mesh)
             
             encoder.drawPrimitives(type: .triangle,
                                    vertexStart: 0,
@@ -353,9 +353,16 @@ internal extension EditorView {
     
     func pan(camera delta: CGPoint) {
         
+        let tile = camera.tile.transpose(.tile, .region)
+        
         camera.position -= .init(x: Float(delta.x / lattice),
                                  y: 0.0,
                                  z: Float(delta.y / lattice))
+        
+        if camera.tile.transpose(.tile, .region) != tile {
+            
+            print("MOVED FROM \(tile.id) to \(camera.tile.id)")
+        }
         
         setNeedsDisplay(bounds)
     }
@@ -364,7 +371,7 @@ internal extension EditorView {
         
         print("zoom [\(delta)]")
         
-        //
+        //TODO: Implement staggered zoom levels
         
         setNeedsDisplay(bounds)
     }

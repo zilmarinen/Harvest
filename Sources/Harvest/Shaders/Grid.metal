@@ -118,8 +118,8 @@ vertex GridVertex gridVertex(uint id [[vertex_id]]) {
 
 fragment float4 gridFragment(GridVertex in [[stage_in]],
                              constant FrameUniform &frame [[buffer(0)]],
-                             constant float &lattice [[buffer(1)]],
-                             constant float &drawGrid [[buffer(2)]]) {
+                             constant float &lattice [[buffer(3)]],
+                             constant float &drawGrid [[buffer(4)]]) {
     
     float4 world = frame.inverseViewProjection * float4(in.clip.xyz / in.clip.w, 1.0);
     

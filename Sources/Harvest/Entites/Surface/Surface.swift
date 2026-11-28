@@ -30,14 +30,7 @@ internal class Surface: VertexLattice<SurfaceChunk, SurfaceVertex> {
             
             let vertices = tile.vertices()
             
-            guard let moveTo = vertices.last else { return }
-            
-            path.move(to: moveTo.vector(lattice))
-            
-            for vertex in vertices {
-                
-                path.addLine(to: vertex.vector(lattice))
-            }
+            //
         }
     }
 }
