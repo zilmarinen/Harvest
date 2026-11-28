@@ -9,8 +9,8 @@ import Metal
 
 internal extension MTLDepthStencilDescriptor {
     
-    convenience init(_ depthCompareFunction: MTLCompareFunction,
-                     _ depthWriteEnabled: Bool) {
+    convenience init(_ depthCompareFunction: MTLCompareFunction = .less,
+                     _ depthWriteEnabled: Bool = true) {
         
         self.init()
         
