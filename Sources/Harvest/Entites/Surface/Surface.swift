@@ -9,28 +9,4 @@ import CoreGraphics
 import Deltille
 import Lattice
 
-internal class Surface: VertexLattice<SurfaceChunk, SurfaceVertex> {
-    
-    internal var scene: EditorScene? {
-        
-        parent as? EditorScene
-    }
-    
-    override func clean(_ chunk: SurfaceChunk,
-                        _ sieve: Triangle.Sieve,
-                        _ wedge: DataStoreWedge<Triangle.Vertex, SurfaceVertex>) -> CGPath {
-        
-        print("Cleaning surface chunk \(chunk.tile.id)")
-        
-        let weave = wedge.weave(sieve)
-        
-        return weave.data.reduce(into: CGMutablePath()) { path, element in
-            
-            let (tile, stitch) = element
-            
-            let vertices = tile.vertices()
-            
-            //
-        }
-    }
-}
+internal class Surface: VertexLattice<SurfaceChunk, SurfaceVertex> {}

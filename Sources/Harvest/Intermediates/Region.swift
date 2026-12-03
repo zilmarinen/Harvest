@@ -17,9 +17,19 @@ public struct Region: Codable, Equatable, Hashable {
     
     public init(empty triangle: Triangle) {
         
+        self.init(triangle,
+                  surface: nil,
+                  water: nil)
+    }
+    
+    internal init(_ triangle: Triangle,
+                  surface: LatticeSlice<SurfaceChunk, Hexagon, Triangle, SurfaceVertex>?,
+                  water: LatticeSlice<WaterChunk, Triangle, Triangle, WaterTile>?) {
+        
         self.triangle = triangle
-        self.surface = nil
-        self.water = nil
+        
+        self.surface = surface
+        self.water = water
     }
     
     public func hash(into hasher: inout Hasher) {

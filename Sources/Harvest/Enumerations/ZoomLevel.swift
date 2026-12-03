@@ -5,6 +5,8 @@
 //  Created by Zack Brown on 15/11/2026.
 //
 
+import Deltille
+
 public enum ZoomLevel: CaseIterable,
                        Identifiable {
     
@@ -26,9 +28,30 @@ public enum ZoomLevel: CaseIterable,
         
         switch self {
             
-        case .x1: 4
-        case .x2: 8
-        case .x4: 16
+        case .x1: 4.0
+        case .x2: 8.0
+        case .x4: 16.0
+        }
+    }
+    
+    internal func focus(tile: Triangle) -> Set<Triangle> {
+        
+        let region = tile.transpose(.tile,
+                                    .region)
+        
+        switch self {
+            
+        case .x1:
+            
+            return region.disc(5)
+            
+        case .x2:
+            
+            return region.disc(4)
+            
+        case .x4:
+            
+            return region.disc(3)
         }
     }
 }

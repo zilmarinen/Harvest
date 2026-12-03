@@ -15,8 +15,10 @@ let package = Package(
                  branch: "main"),
         .package(path: "../Alluvium"),
         .package(path: "../Bivouac"),
-        .package(path: "../Deltille"),
+        .package(url: "https://github.com/zilmarinen/Deltille.git",
+                 branch: "main"),
         .package(path: "../Lattice"),
+        .package(path: "../Proscenium")
     ],
     targets: [
         .target(name: "Harvest",
@@ -24,7 +26,8 @@ let package = Package(
                                "Bivouac",
                                "Deltille",
                                "Euclid",
-                               "Lattice"],
+                               "Lattice",
+                               "Proscenium"],
                 resources: [.process("Shaders")])
     ]
 )
