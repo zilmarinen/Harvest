@@ -7,35 +7,53 @@
 
 import Deltille
 import Lattice
+import Proscenium
 
-internal class EditorScene: LatticeNode<Triangle> {
+internal class EditorScene: Scene {
     
-    private(set) internal lazy var surface = Surface(lattice)
-    private(set) internal lazy var water = Water(lattice)
+    internal private(set) lazy var cursor = Cursor(lattice.lattice)
     
-    override public var lattice: Double {
-        
-        didSet {
-            
-            surface.lattice = lattice
-            water.lattice = lattice
-        }
-    }
+    internal private(set) lazy var surface = Surface(lattice.lattice)
+    internal private(set) lazy var water = Water(lattice.lattice)
     
     internal init(lattice: Double) {
-     
-        super.init(.zero,
-                   .default,
-                   lattice)
         
-        addChild(surface)
-        addChild(water)
+        super.init(lattice)
+        
+        DataStoreComponent<SurfaceVertex>.register()
+        DataStoreComponent<WaterTile>.register()
+        
+        add(child: surface)
+        add(child: water)
+        
+        add(child: cursor)
     }
     
     @available(*, unavailable)
-    required public init(from decoder: any Decoder) {
+    required init(from _: any Decoder) {
         
         fatalError("init(from:) has not been implemented")
+    }
+}
+
+internal extension EditorScene {
+    
+    func merge(region: Region) {
+        
+        if let slice = region.surface { surface.merge(slice) }
+        if let slice = region.water { water.merge(slice) }
+    }
+    
+    func region(for tile: Triangle) -> Region? {
+        
+        .init(tile,
+              surface: surface.slice(for: tile),
+              water: water.slice(for: tile))
+    }
+    
+    func remove(region _: Triangle) {
+        
+        //
     }
 }
 
