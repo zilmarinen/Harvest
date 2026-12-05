@@ -15,13 +15,13 @@ public protocol EditorViewDataSource: AnyObject {}
 
 public class EditorView: NSView {
     
-    public var lattice: Double {
+    public var lattice: Lattice {
         
         didSet {
             
-            editor.scene.lattice.lattice = lattice
+            scene.lattice = .init(lattice.lattice)
             
-            editor.becomeDirty()
+            editorView.becomeDirty()
         }
     }
     
@@ -29,7 +29,7 @@ public class EditorView: NSView {
         
         didSet {
             
-            editor.drawGrid = drawGrid
+            editorView.drawGrid = drawGrid
         }
     }
     
@@ -38,19 +38,18 @@ public class EditorView: NSView {
         true
     }
     
-    private lazy var editor = with(Proscenium(lattice,
-                                              eventHandler: self)) {
+    private lazy var editorView = with(ProsceniumView(lattice.lattice,
+                                                      eventHandler: self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
-        
         $0.scene = scene
     }
     
-    private lazy var scene = EditorScene(lattice: lattice)
+    private lazy var scene = EditorScene(lattice: lattice.lattice)
     
     private weak var dataSource: EditorViewDataSource?
     
-    public required init(_ lattice: Double,
+    public required init(_ lattice: Lattice,
                          dataSource: EditorViewDataSource) {
         
         self.lattice = lattice
@@ -58,14 +57,14 @@ public class EditorView: NSView {
         
         super.init(frame: .zero)
         
-        addSubview(editor)
+        addSubview(editorView)
         
         NSLayoutConstraint.activate([
                     
-            editor.topAnchor.constraint(equalTo: topAnchor),
-            editor.leftAnchor.constraint(equalTo: leftAnchor),
-            editor.bottomAnchor.constraint(equalTo: bottomAnchor),
-            editor.rightAnchor.constraint(equalTo: rightAnchor)
+            editorView.topAnchor.constraint(equalTo: topAnchor),
+            editorView.leftAnchor.constraint(equalTo: leftAnchor),
+            editorView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            editorView.rightAnchor.constraint(equalTo: rightAnchor)
         ])
     }
     
@@ -76,18 +75,18 @@ public class EditorView: NSView {
         
         super.updateTrackingAreas()
         
-        trackingAreas.forEach {
+        editorView.trackingAreas.forEach {
                     
-            removeTrackingArea($0)
+            editorView.removeTrackingArea($0)
         }
         
-        let trackingArea = NSTrackingArea(rect: bounds,
+        let trackingArea = NSTrackingArea(rect: editorView.bounds,
                                           options: [.activeInKeyWindow,
                                                     .inVisibleRect,
                                                     .mouseMoved],
                                           owner: self)
         
-        addTrackingArea(trackingArea)
+        editorView.addTrackingArea(trackingArea)
     }
 }
 
@@ -120,30 +119,49 @@ public extension EditorView {
         
         super.rightMouseDragged(with: event)
         
-        editor.pan(camera: .init(x: event.deltaX,
-                                 y: event.deltaY))
+        editorView.pan(camera: .init(x: event.deltaX,
+                                     y: event.deltaY))
     }
     
     override func mouseMoved(with event: NSEvent) {
         
         super.mouseMoved(with: event)
         
-        let screenSpace = editor.convert(event.locationInWindow,
-                                                 from: nil)
-        print("SS: \(screenSpace)")
-        let hit = editor.hit(screenSpace)
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
         
-        scene.cursor.render(triangle: hit.tile)
+        let hit = editorView.hit(point)
         
-        editor.becomeDirty()
+        scene.cursor.render(hit: hit)
+        
+        editorView.becomeDirty()
+    }
+    
+    override func scrollWheel(with event: NSEvent) {
+            
+        super.scrollWheel(with: event)
+        
+        guard event.hasPreciseScrollingDeltas,
+              event.phase != [] || event.momentumPhase != [] else {
+            
+            guard abs(event.scrollingDeltaX) > 0.0 else { return }
+                
+            let alternate = event.modifierFlags.contains(.shift)
+         
+            return editorView.pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
+                                                y: alternate ? event.scrollingDeltaX : 0.0))
+        }
+        
+        editorView.pan(camera: .init(x: event.scrollingDeltaX,
+                                 y: event.scrollingDeltaY))
     }
 }
 
-extension EditorView: ProsceniumEventHandler {
+extension EditorView: ProsceniumViewEventHandler {
     
-    public func proscenium(didMoveFocus proscenium: Proscenium,
-                           from previous: Triangle,
-                           to focus: Triangle) {
+    public func prosceniumView(didMoveFocus view: ProsceniumView,
+                               from previous: Triangle,
+                               to focus: Triangle) {
         
         print("didMoveFocus from: \(previous.id) to: \(focus.id)")
     }

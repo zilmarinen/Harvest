@@ -6,7 +6,6 @@
 //
 
 import Deltille
-import Euclid
 import Proscenium
 
 internal class Cursor: Node, HasMesh {
@@ -27,23 +26,31 @@ internal class Cursor: Node, HasMesh {
 
 internal extension Cursor {
     
-    func render(triangle: Triangle) {
+    func render(hit: Hit) {
         
         let scale = Scale.tile
         
-        let transposed = triangle.transpose(.tile,
-                                            scale)
+        let tiles = hit.vertex.tiles
         
-        let corners = transposed.vertices(scale)
+        let origin = hit.vertex.vector(lattice.lattice)
         
-        let color = SIMD4<Float>(1.0, 0.0, 0.0, 1.0)
+        let color = SIMD4<Float>(Float(hit.tile.x),
+                                 Float(hit.tile.y),
+                                 Float(hit.tile.z), 1.0)
         
-        let vertices = corners.map {
+        let vertices = tiles.reduce(into: [Proscenium.Vertex]()) { result, tile in
             
-            Vertex(.init($0.vector(lattice.lattice)),
-                   color)
+            let corners = tile.vertices(scale)
+            
+            result.append(contentsOf: corners.map {
+                
+                Vertex(.init($0.vector(lattice.lattice) - origin) / 7.0,
+                       color)
+            })
         }
         
         mesh.mesh = .init(vertices)
+        
+        transform.position = .init(origin)
     }
 }

@@ -20,6 +20,9 @@ internal class EditorScene: Scene {
         
         super.init(lattice)
         
+        DataStoreComponent<SurfaceVertex>.register()
+        DataStoreComponent<WaterTile>.register()
+        
         add(child: surface)
         add(child: water)
         
