@@ -45,17 +45,17 @@ public struct Region: Codable, Equatable, Hashable {
 }
 
 public extension Region {
- 
+    
     var isEmpty: Bool {
         
         (surface?.isEmpty ?? true) &&
-        (water?.isEmpty ?? true)
+            (water?.isEmpty ?? true)
     }
 }
 
+@MainActor
 public extension Region {
     
-    @MainActor
     func remove(values sieve: Triangle.Sieve) {
         
         let tiles = sieve.tiles

@@ -3,31 +3,22 @@
 
 import PackageDescription
 
-let package = Package(
-    name: "Harvest",
-    platforms: [.macOS(.v26)],
-    products: [
-        .library(name: "Harvest",
-                 targets: ["Harvest"])
-    ],
-    dependencies: [
-        .package(url: "https://github.com/nicklockwood/Euclid.git",
-                 branch: "main"),
-        .package(path: "../Alluvium"),
-        .package(path: "../Bivouac"),
-        .package(url: "https://github.com/zilmarinen/Deltille.git",
-                 branch: "main"),
-        .package(path: "../Lattice"),
-        .package(path: "../Proscenium")
-    ],
-    targets: [
-        .target(name: "Harvest",
-                dependencies: ["Alluvium",
-                               "Bivouac",
-                               "Deltille",
-                               "Euclid",
-                               "Lattice",
-                               "Proscenium"],
-                resources: [.process("Shaders")])
-    ]
-)
+let package = Package(name: "Harvest",
+                      platforms: [.macOS(.v26)],
+                      products: [.library(name: "Harvest",
+                                          targets: ["Harvest"])],
+                      dependencies: [.package(url: "https://github.com/nicklockwood/Euclid.git",
+                                              branch: "main"),
+                                     .package(path: "../Alluvium"),
+                                     .package(path: "../Bivouac"),
+                                     .package(url: "https://github.com/zilmarinen/Deltille.git",
+                                              branch: "main"),
+                                     .package(path: "../Lattice"),
+                                     .package(path: "../Proscenium")],
+                      targets: [.target(name: "Harvest",
+                                        dependencies: ["Alluvium",
+                                                       "Bivouac",
+                                                       "Deltille",
+                                                       "Euclid",
+                                                       "Lattice",
+                                                       "Proscenium"])])

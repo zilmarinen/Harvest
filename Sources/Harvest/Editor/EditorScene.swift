@@ -11,30 +11,23 @@ import Proscenium
 
 internal class EditorScene: Scene {
     
-    private(set) internal lazy var surface = Surface(lattice)
-    private(set) internal lazy var water = Water(lattice)
+    internal private(set) lazy var cursor = Cursor(lattice.lattice)
     
-    public var lattice: Double {
-        
-        didSet {
-            
-            surface.lattice = lattice
-            water.lattice = lattice
-        }
-    }
+    internal private(set) lazy var surface = Surface(lattice.lattice)
+    internal private(set) lazy var water = Water(lattice.lattice)
     
     internal init(lattice: Double) {
         
-        self.lattice = lattice
-     
-        super.init()
+        super.init(lattice)
         
         add(child: surface)
         add(child: water)
+        
+        add(child: cursor)
     }
     
     @available(*, unavailable)
-    required public init(from decoder: any Decoder) {
+    required init(from _: any Decoder) {
         
         fatalError("init(from:) has not been implemented")
     }
@@ -55,7 +48,7 @@ internal extension EditorScene {
               water: water.slice(for: tile))
     }
     
-    func remove(region: Triangle) {
+    func remove(region _: Triangle) {
         
         //
     }

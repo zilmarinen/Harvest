@@ -17,7 +17,7 @@ public enum Biome: Int, CaseIterable, Codable, Identifiable, Sendable {
     case tundra
     
     public var id: String {
-    
+        
         switch self {
             
         case .boreal: "Boreal"
@@ -56,12 +56,12 @@ internal extension Biome {
                              .prairieSecondary,
                              .prairieTertiary,
                              .prairieQuaternary)
-          
+            
         case .rainforest: .init(.rainforestPrimary,
                                 .rainforestSecondary,
                                 .rainforestTertiary,
                                 .rainforestQuaternary)
-             
+            
         case .scrubland: .init(.scrublandPrimary,
                                .scrublandSecondary,
                                .scrublandTertiary,
