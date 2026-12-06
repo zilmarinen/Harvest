@@ -11,25 +11,18 @@ import Deltille
 
 internal class ToolbarView: NSView {
     
-    private lazy var separator = with(NSBox()) {
-            
-        $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.boxType = .separator
-        $0.fillColor = .red
-    }
-    
-    private lazy var label = with(NSTextField()) {
+    private lazy var toolButton = with(NSButton()) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize,
                                              weight: .regular)
-        $0.textColor = .labelColor
-        $0.isEditable = false
-        $0.isBordered = false
-        $0.maximumNumberOfLines = 1
-        $0.backgroundColor = .clear
-        $0.alignment = .center
-        $0.stringValue = "toolbar"
+        $0.setButtonType(.momentaryPushIn)
+        $0.isBordered = true
+        $0.refusesFirstResponder = true
+        $0.target = self
+        $0.action = #selector(button(_:))
+        $0.bezelColor = .systemBrown
+        $0.title = "Tools"
     }
     
     internal lazy var cursorControl = with(CursorControl()) {
@@ -41,22 +34,16 @@ internal class ToolbarView: NSView {
             
         super.init(frame: .zero)
 
-        addSubview(separator)
-        addSubview(label)
+        addSubview(toolButton)
         addSubview(cursorControl)
 
         NSLayoutConstraint.activate([
-
-            separator.heightAnchor.constraint(equalToConstant: 1.0),
-            separator.topAnchor.constraint(equalTo: topAnchor),
-            separator.leftAnchor.constraint(equalTo: leftAnchor),
-            separator.rightAnchor.constraint(equalTo: rightAnchor),
             
-            label.leftAnchor.constraint(equalTo: leftAnchor,
+            toolButton.leftAnchor.constraint(equalTo: leftAnchor,
                                         constant: .spacing),
-            label.topAnchor.constraint(equalTo: topAnchor,
+            toolButton.topAnchor.constraint(equalTo: topAnchor,
                                        constant: .spacing),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            toolButton.centerYAnchor.constraint(equalTo: centerYAnchor),
             
             cursorControl.topAnchor.constraint(equalTo: topAnchor,
                                                constant: .spacing),
@@ -68,4 +55,13 @@ internal class ToolbarView: NSView {
 
     @available(*, unavailable)
     required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+}
+
+private extension ToolbarView {
+    
+    @objc
+    func button(_ sender: NSButton) {
+        
+        //
+    }
 }

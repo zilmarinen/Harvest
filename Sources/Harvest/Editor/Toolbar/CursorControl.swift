@@ -24,6 +24,7 @@ internal class CursorControl: NSControl {
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.orientation = .horizontal
         $0.alignment = .centerY
+        $0.distribution = .fill
         $0.spacing = .spacing
         $0.addArrangedSubview(modeLabel)
         $0.addArrangedSubview(xLabel)
@@ -39,7 +40,6 @@ internal class CursorControl: NSControl {
         $0.refusesFirstResponder = true
         $0.target = self
         $0.action = #selector(button(_:))
-        $0.bezelColor = cursorMode.color
         $0.title = ""
         $0.addSubview(stackView)
     }
@@ -55,7 +55,7 @@ internal class CursorControl: NSControl {
         $0.maximumNumberOfLines = 1
         $0.backgroundColor = .clear
         $0.alignment = .center
-        $0.stringValue = "\(cursorMode.id.prefix(1))"
+        $0.stringValue = cursorMode.id
     }
     
     private lazy var xLabel = with(NSTextField()) {
@@ -111,9 +111,7 @@ internal class CursorControl: NSControl {
             
             update()
             
-            button.bezelColor = cursorMode.color
-            
-            modeLabel.stringValue = "\(cursorMode.id.prefix(1))"
+            modeLabel.stringValue = cursorMode.id
         }
     }
     

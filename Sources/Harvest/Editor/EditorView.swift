@@ -70,8 +70,8 @@ public class EditorView: NSView {
             editorView.topAnchor.constraint(equalTo: topAnchor),
             editorView.leftAnchor.constraint(equalTo: leftAnchor),
             editorView.rightAnchor.constraint(equalTo: rightAnchor),
+            editorView.bottomAnchor.constraint(equalTo: bottomAnchor),
             
-            toolbarView.topAnchor.constraint(equalTo: editorView.bottomAnchor),
             toolbarView.leftAnchor.constraint(equalTo: leftAnchor),
             toolbarView.bottomAnchor.constraint(equalTo: bottomAnchor),
             toolbarView.rightAnchor.constraint(equalTo: rightAnchor)
