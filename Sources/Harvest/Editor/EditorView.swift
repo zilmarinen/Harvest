@@ -39,10 +39,15 @@ public class EditorView: NSView {
     }
     
     private lazy var editorView = with(ProsceniumView(lattice.lattice,
-                                                      eventHandler: self)) {
+                                                      self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
         $0.scene = scene
+    }
+    
+    private lazy var toolbarView = with(ToolbarView()) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
     private lazy var scene = EditorScene(lattice: lattice.lattice)
@@ -58,13 +63,18 @@ public class EditorView: NSView {
         super.init(frame: .zero)
         
         addSubview(editorView)
+        addSubview(toolbarView)
         
         NSLayoutConstraint.activate([
                     
             editorView.topAnchor.constraint(equalTo: topAnchor),
             editorView.leftAnchor.constraint(equalTo: leftAnchor),
-            editorView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            editorView.rightAnchor.constraint(equalTo: rightAnchor)
+            editorView.rightAnchor.constraint(equalTo: rightAnchor),
+            
+            toolbarView.topAnchor.constraint(equalTo: editorView.bottomAnchor),
+            toolbarView.leftAnchor.constraint(equalTo: leftAnchor),
+            toolbarView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            toolbarView.rightAnchor.constraint(equalTo: rightAnchor)
         ])
     }
     
@@ -130,11 +140,7 @@ public extension EditorView {
         let point = editorView.convert(event.locationInWindow,
                                        from: nil)
         
-        let hit = editorView.hit(point)
-        
-        scene.cursor.render(hit: hit)
-        
-        editorView.becomeDirty()
+        toolbarView.cursorControl.hit = editorView.hit(point)
     }
     
     override func scrollWheel(with event: NSEvent) {

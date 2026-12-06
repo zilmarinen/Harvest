@@ -11,8 +11,6 @@ import Proscenium
 
 internal class EditorScene: Scene {
     
-    internal private(set) lazy var cursor = Cursor(lattice.lattice)
-    
     internal private(set) lazy var surface = Surface(lattice.lattice)
     internal private(set) lazy var water = Water(lattice.lattice)
     
@@ -25,8 +23,6 @@ internal class EditorScene: Scene {
         
         add(child: surface)
         add(child: water)
-        
-        add(child: cursor)
     }
     
     @available(*, unavailable)
