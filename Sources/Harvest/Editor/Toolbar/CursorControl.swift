@@ -121,40 +121,39 @@ internal class CursorControl: NSControl {
         
         addSubview(contentView)
         
-        NSLayoutConstraint.activate([
-            
-            contentView.topAnchor.constraint(equalTo: topAnchor),
-            contentView.leftAnchor.constraint(equalTo: leftAnchor),
-            contentView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            contentView.rightAnchor.constraint(equalTo: rightAnchor),
-            
-            button.topAnchor.constraint(equalTo: contentView.topAnchor,
-                                        constant: .padding),
-            button.leftAnchor.constraint(equalTo: contentView.leftAnchor,
-                                         constant: .spacing),
-            button.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            button.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            
-            stackView.topAnchor.constraint(equalTo: button.topAnchor),
-            stackView.leftAnchor.constraint(equalTo: button.leftAnchor,
-                                            constant: .padding),
-            stackView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
-            stackView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
-
-            xLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize),
-            yLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize),
-            zLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize),
-        ])
+        NSLayoutConstraint.activate([contentView.topAnchor.constraint(equalTo: topAnchor),
+                                     contentView.leftAnchor.constraint(equalTo: leftAnchor),
+                                     contentView.bottomAnchor.constraint(equalTo: bottomAnchor),
+                                     contentView.rightAnchor.constraint(equalTo: rightAnchor),
+                                     
+                                     button.topAnchor.constraint(equalTo: contentView.topAnchor,
+                                                                 constant: .padding),
+                                     button.leftAnchor.constraint(equalTo: contentView.leftAnchor,
+                                                                  constant: .spacing),
+                                     button.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+                                     button.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+                                     
+                                     stackView.topAnchor.constraint(equalTo: button.topAnchor),
+                                     stackView.leftAnchor.constraint(equalTo: button.leftAnchor,
+                                                                     constant: .padding),
+                                     stackView.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+                                     stackView.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+                                     
+                                     xLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize),
+                                     yLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize),
+                                     zLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: .labelSize)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
 private extension CursorControl {
     
     @objc
-    func button(_ sender: NSButton) {
+    func button(_: NSButton) {
         
         cursorMode = cursorMode == .tile ? .vertex : .tile
     }

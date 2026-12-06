@@ -8,7 +8,7 @@
 import Deltille
 
 public enum Lattice: CaseIterable,
-                     Identifiable {
+    Identifiable {
     
     case x1
     case x2

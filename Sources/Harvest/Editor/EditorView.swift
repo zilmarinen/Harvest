@@ -15,49 +15,42 @@ public protocol EditorViewDataSource: AnyObject {}
 
 public class EditorView: NSView {
     
-    public var lattice: Lattice {
-        
-        didSet {
-            
-            scene.lattice = .init(lattice.lattice)
-            
-            editorView.becomeDirty()
-        }
-    }
+    // MARK: Popovers
     
-    public var drawGrid: Bool = true {
-        
-        didSet {
-            
-            editorView.drawGrid = drawGrid
-        }
-    }
+    private lazy var latticeViewController = LatticeViewController(viewModel: viewModel,
+                                                                   delegate: self)
+    private lazy var latticePopover = PopoverContainer(latticeViewController)
     
-    override public var acceptsFirstResponder: Bool {
-            
-        true
-    }
+    private lazy var toolsViewController = NSViewController()
+    private lazy var toolsPopover = PopoverContainer(toolsViewController)
     
-    private lazy var editorView = with(ProsceniumView(lattice.lattice,
+    // MARK: Views
+    
+    private lazy var editorView = with(ProsceniumView(viewModel.lattice.lattice,
                                                       self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
-        $0.scene = scene
+        $0.scene = viewModel.scene
     }
     
-    private lazy var toolbarView = with(ToolbarView()) {
+    private lazy var toolbarView = with(ToolbarView(viewModel: viewModel,
+                                                    delegate: self)) {
         
         $0.translatesAutoresizingMaskIntoConstraints = false
     }
     
-    private lazy var scene = EditorScene(lattice: lattice.lattice)
+    override public var acceptsFirstResponder: Bool {
+        
+        true
+    }
     
+    private let viewModel: ViewModel
     private weak var dataSource: EditorViewDataSource?
     
     public required init(_ lattice: Lattice,
-                         dataSource: EditorViewDataSource) {
+                         _ dataSource: EditorViewDataSource) {
         
-        self.lattice = lattice
+        self.viewModel = .init(lattice)
         self.dataSource = dataSource
         
         super.init(frame: .zero)
@@ -65,29 +58,28 @@ public class EditorView: NSView {
         addSubview(editorView)
         addSubview(toolbarView)
         
-        NSLayoutConstraint.activate([
-                    
-            editorView.topAnchor.constraint(equalTo: topAnchor),
-            editorView.leftAnchor.constraint(equalTo: leftAnchor),
-            editorView.rightAnchor.constraint(equalTo: rightAnchor),
-            editorView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            
-            toolbarView.leftAnchor.constraint(equalTo: leftAnchor),
-            toolbarView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            toolbarView.rightAnchor.constraint(equalTo: rightAnchor)
-        ])
+        NSLayoutConstraint.activate([editorView.topAnchor.constraint(equalTo: topAnchor),
+                                     editorView.leftAnchor.constraint(equalTo: leftAnchor),
+                                     editorView.rightAnchor.constraint(equalTo: rightAnchor),
+                                     editorView.bottomAnchor.constraint(equalTo: bottomAnchor),
+                                     
+                                     toolbarView.leftAnchor.constraint(equalTo: leftAnchor),
+                                     toolbarView.bottomAnchor.constraint(equalTo: bottomAnchor),
+                                     toolbarView.rightAnchor.constraint(equalTo: rightAnchor)])
     }
     
     @available(*, unavailable)
-    required public init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
-    public override func updateTrackingAreas() {
+    override public func updateTrackingAreas() {
         
         super.updateTrackingAreas()
         
-        editorView.trackingAreas.forEach {
-                    
-            editorView.removeTrackingArea($0)
+        for trackingArea in editorView.trackingAreas {
+            
+            editorView.removeTrackingArea(trackingArea)
         }
         
         let trackingArea = NSTrackingArea(rect: editorView.bounds,
@@ -98,12 +90,41 @@ public class EditorView: NSView {
         
         editorView.addTrackingArea(trackingArea)
     }
+    
+    override public func viewDidMoveToWindow() {
+        
+        super.viewDidMoveToWindow()
+        
+        guard let window else { return }
+        
+        window.makeFirstResponder(self)
+    }
 }
 
 public extension EditorView {
     
-    // MARK: Mouse / Trackpad Events
+    // MARK: Keyboard Events
+    
+    override func keyDown(with event: NSEvent) {
         
+        guard !event.isARepeat,
+              let keyCode = KeyCode(rawValue: event.keyCode) else { return }
+        
+        switch keyCode {
+            
+        case .one: viewModel.update(lattice: .x1)
+        case .two: viewModel.update(lattice: .x2)
+        case .three: viewModel.update(lattice: .x4)
+        default:
+            
+            return super.keyDown(with: event)
+        }
+        
+        editorView.becomeDirty()
+    }
+    
+    // MARK: Mouse / Trackpad Events
+    
     override func mouseUp(with event: NSEvent) {
         
         super.mouseUp(with: event)
@@ -144,28 +165,64 @@ public extension EditorView {
     }
     
     override func scrollWheel(with event: NSEvent) {
-            
+        
         super.scrollWheel(with: event)
         
         guard event.hasPreciseScrollingDeltas,
               event.phase != [] || event.momentumPhase != [] else {
             
             guard abs(event.scrollingDeltaX) > 0.0 else { return }
-                
+            
             let alternate = event.modifierFlags.contains(.shift)
-         
+            
             return editorView.pan(camera: .init(x: alternate ? 0.0 : event.scrollingDeltaX,
                                                 y: alternate ? event.scrollingDeltaX : 0.0))
         }
         
         editorView.pan(camera: .init(x: event.scrollingDeltaX,
-                                 y: event.scrollingDeltaY))
+                                     y: event.scrollingDeltaY))
+    }
+}
+
+extension EditorView: ToolbarViewDelegate {
+    
+    internal func toolbarView(didTap _: ToolbarView,
+                              lattice button: NSButton) {
+        
+        latticePopover.present(relativeTo: button,
+                               preferredEdge: .minY)
+    }
+    
+    internal func toolbarView(didTap _: ToolbarView,
+                              tools button: NSButton) {
+        
+        toolsPopover.present(relativeTo: button,
+                             preferredEdge: .minY)
+    }
+}
+
+extension EditorView: LatticeViewControllerDelegate {
+    
+    internal func latticeViewController(_: LatticeViewController,
+                                        didToggle drawGrid: Bool) {
+        
+        viewModel.update(drawGrid: drawGrid)
+        
+        editorView.drawGrid = viewModel.drawGrid
+    }
+    
+    func latticeViewController(_: LatticeViewController,
+                               didToggle lattice: Lattice) {
+        
+        viewModel.update(lattice: lattice)
+        
+        editorView.becomeDirty()
     }
 }
 
 extension EditorView: ProsceniumViewEventHandler {
     
-    public func prosceniumView(didMoveFocus view: ProsceniumView,
+    public func prosceniumView(didMoveFocus _: ProsceniumView,
                                from previous: Triangle,
                                to focus: Triangle) {
         
