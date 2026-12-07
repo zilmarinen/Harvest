@@ -5,9 +5,7 @@
 //  Created by Zack Brown on 06/12/2026.
 //
 
-public enum KeyCode: UInt16,
-    CaseIterable,
-    Identifiable {
+public enum KeyCode: UInt16, CaseIterable, Identifiable {
     
     case zero = 29
     case one = 18

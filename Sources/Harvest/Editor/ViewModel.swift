@@ -33,6 +33,11 @@ internal extension ViewModel {
     
     // MARK: Lattice
     
+    var lattices: [Lattice] {
+        
+        Lattice.allCases
+    }
+    
     func update(lattice value: Lattice) {
         
         lattice = value

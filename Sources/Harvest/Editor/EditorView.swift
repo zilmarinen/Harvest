@@ -129,7 +129,16 @@ public extension EditorView {
         
         super.mouseUp(with: event)
         
-        //
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
+        
+        let hit = editorView.hit(point)
+        
+        viewModel.scene.set(surface: .boreal,
+                            1,
+                            for: hit.vertex)
+        
+        editorView.becomeDirty()
     }
     
     override func rightMouseUp(with event: NSEvent) {

@@ -7,8 +7,7 @@
 
 import Deltille
 
-public enum Lattice: CaseIterable,
-    Identifiable {
+public enum Lattice: CaseIterable, Identifiable {
     
     case x1
     case x2

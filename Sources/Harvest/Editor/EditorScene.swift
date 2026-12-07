@@ -21,6 +21,8 @@ internal class EditorScene: Scene {
         DataStoreComponent<SurfaceVertex>.register()
         DataStoreComponent<WaterTile>.register()
         
+        set(SurfaceSystem(surface))
+        
         add(child: surface)
         add(child: water)
     }

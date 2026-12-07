@@ -48,7 +48,7 @@ internal class LatticeViewController: NSViewController {
         $0.state = viewModel.drawGrid ? .on : .off
     }
     
-    private lazy var latticeControl = with(NSSegmentedControl(labels: Lattice.allCases.map { $0.id },
+    private lazy var latticeControl = with(NSSegmentedControl(labels: viewModel.lattices.map { $0.id },
                                                               trackingMode: .selectOne,
                                                               target: self,
                                                               action: #selector(segmentedControl(_:)))) {
@@ -57,7 +57,7 @@ internal class LatticeViewController: NSViewController {
         $0.toolTip = "Lattice"
         $0.segmentStyle = .capsule
         
-        guard let index = Lattice.allCases.firstIndex(of: viewModel.lattice) else { return }
+        guard let index = viewModel.lattices.firstIndex(of: viewModel.lattice) else { return }
         
         $0.setSelected(true,
                        forSegment: index)
@@ -94,6 +94,8 @@ internal class LatticeViewController: NSViewController {
                                      stackView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
                                      stackView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
                                      
+                                     drawGridButton.widthAnchor.constraint(equalTo: stackView.widthAnchor),
+                                     
                                      separator.widthAnchor.constraint(equalTo: stackView.widthAnchor),
                                      separator.heightAnchor.constraint(equalToConstant: 1.0)])
     }
@@ -114,9 +116,9 @@ private extension LatticeViewController {
     func segmentedControl(_ sender: NSSegmentedControl) {
         
         guard sender.indexOfSelectedItem >= 0,
-              sender.indexOfSelectedItem < Lattice.allCases.count else { return }
+              sender.indexOfSelectedItem < viewModel.lattices.count else { return }
         
-        let lattice = Lattice.allCases[sender.indexOfSelectedItem]
+        let lattice = viewModel.lattices[sender.indexOfSelectedItem]
         
         delegate?.latticeViewController(self,
                                         didToggle: lattice)
