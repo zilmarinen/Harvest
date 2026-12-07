@@ -134,9 +134,9 @@ public extension EditorView {
         
         let hit = editorView.hit(point)
         
-        viewModel.scene.set(surface: .boreal,
+        viewModel.scene.set(water: .ocean,
                             1,
-                            for: hit.vertex)
+                            for: hit.tile)
         
         editorView.becomeDirty()
     }
@@ -145,7 +145,16 @@ public extension EditorView {
         
         super.rightMouseUp(with: event)
         
-        //
+        let point = editorView.convert(event.locationInWindow,
+                                       from: nil)
+        
+        let hit = editorView.hit(point)
+        
+        viewModel.scene.set(surface: .boreal,
+                            1,
+                            for: hit.vertex)
+        
+        editorView.becomeDirty()
     }
     
     override func mouseDragged(with event: NSEvent) {
