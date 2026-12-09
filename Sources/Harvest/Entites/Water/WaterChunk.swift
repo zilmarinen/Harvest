@@ -5,11 +5,11 @@
 //  Created by Zack Brown on 30/10/2026.
 //
 
+import Apiary
 import Deltille
 import Lattice
-import Proscenium
 
-public class WaterChunk: TileChunk<Triangle>, HasMesh {
+public class WaterChunk: TileChunk<Triangle>, HasModel {
     
     public required init(_ tile: Triangle,
                          _ lattice: Double) {
@@ -17,7 +17,7 @@ public class WaterChunk: TileChunk<Triangle>, HasMesh {
         super.init(tile,
                    lattice)
         
-        set(MeshComponent())
+        set(ModelComponent())
     }
     
     @available(*, unavailable)
@@ -26,4 +26,3 @@ public class WaterChunk: TileChunk<Triangle>, HasMesh {
         try super.init(from: decoder)
     }
 }
-
