@@ -17,7 +17,7 @@ internal class WaterSystem: LatticeSystem {
     internal let lattice: Water
     
     internal init(_ lattice: Water) {
-     
+        
         self.lattice = lattice
     }
 }
@@ -25,7 +25,7 @@ internal class WaterSystem: LatticeSystem {
 internal extension WaterSystem {
     
     func clean(_ chunk: WaterChunk,
-               _ sieve: Triangle.Sieve,
+               _: Triangle.Sieve,
                _ wedge: DataStoreWedge<Triangle, WaterTile>) -> Bool {
         
         print("Cleaning water chunk: \(chunk.boundingVolume.tile.id)")
@@ -64,7 +64,7 @@ internal extension WaterSystem {
                                  Float(biome.a))
         
         return tile.vertex.vertices(.tile).map {
-
+            
             let vector = $0.vector(lattice.grid.lattice)
             
             return Vertex(.init(vector - offset),
