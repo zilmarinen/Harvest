@@ -5,14 +5,14 @@
 //  Created by Zack Brown on 21/11/2026.
 //
 
+import Apiary
 import Deltille
 import Lattice
-import Proscenium
 
 internal class EditorScene: Scene {
     
-    internal private(set) lazy var surface = Surface(lattice.lattice)
-    internal private(set) lazy var water = Water(lattice.lattice)
+    internal private(set) lazy var surface = Surface(grid.lattice)
+    internal private(set) lazy var water = Water(grid.lattice)
     
     internal init(lattice: Double) {
         

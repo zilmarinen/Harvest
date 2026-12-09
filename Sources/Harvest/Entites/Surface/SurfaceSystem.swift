@@ -6,11 +6,11 @@
 //
 
 import Alluvium
+import Apiary
 import Bivouac
 import Deltille
 import Euclid
 import Lattice
-import Proscenium
 
 internal class SurfaceSystem: LatticeSystem {
     
@@ -60,7 +60,7 @@ internal extension SurfaceSystem {
         let origin = chunk.boundingVolume.tile.transpose(.chunk,
                                                          .tile)
         
-        let offset = origin.vertex.vector(chunk.lattice.lattice)
+        let offset = origin.vertex.vector(chunk.grid.lattice)
         
         let vertices = weave.data.flatMap {
             
@@ -69,7 +69,7 @@ internal extension SurfaceSystem {
                    offset: offset)
         }
         
-        chunk.mesh.mesh = Mesh(vertices)
+        chunk.model = .init(.init(vertices))
      
         return !vertices.isEmpty
     }
@@ -79,13 +79,13 @@ private extension SurfaceSystem {
     
     func render(tile: Triangle,
                 values: [Triangle.Vertex : SurfaceVertex],
-                offset: Vector) -> [Proscenium.Vertex] {
+                offset: Vector) -> [Apiary.Vertex] {
         
         print("Rendering surface tile: \(tile.id)")
         
         let pattern = tile.pattern
         let s0 = tile.stencil(.tile,
-                              lattice.lattice.lattice)
+                              lattice.grid.lattice)
         let s1 = Triangle.Stencil(v0: s0.v1,
                                   v1: s0.v2,
                                   v2: s0.v0)
@@ -117,7 +117,7 @@ private extension SurfaceSystem {
                      (k1, s1, v1),
                      (k2, s2, v2)]
             
-        return pairs.reduce(into: [Proscenium.Vertex]()) { result, tuple in
+        return pairs.reduce(into: [Apiary.Vertex]()) { result, tuple in
             
             let (kite, stencil, value) = tuple
             

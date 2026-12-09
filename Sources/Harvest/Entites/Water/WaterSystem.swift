@@ -6,11 +6,11 @@
 //
 
 import Alluvium
+import Apiary
 import Bivouac
 import Deltille
 import Euclid
 import Lattice
-import Proscenium
 
 internal class WaterSystem: LatticeSystem {
     
@@ -33,7 +33,7 @@ internal extension WaterSystem {
         let origin = chunk.boundingVolume.tile.transpose(.chunk,
                                                          .tile)
         
-        let offset = origin.vertex.vector(chunk.lattice.lattice)
+        let offset = origin.vertex.vector(chunk.grid.lattice)
         
         let vertices = wedge.data.flatMap {
             
@@ -41,7 +41,7 @@ internal extension WaterSystem {
                    offset: offset)
         }
         
-        chunk.mesh.mesh = Mesh(vertices)
+        chunk.model = .init(.init(vertices))
         
         return true
     }
@@ -50,7 +50,7 @@ internal extension WaterSystem {
 internal extension WaterSystem {
     
     func render(tile: WaterTile,
-                offset: Vector) -> [Proscenium.Vertex] {
+                offset: Vector) -> [Apiary.Vertex] {
         
         print("Rendering water tile: \(tile.vertex.id)")
         
@@ -65,7 +65,7 @@ internal extension WaterSystem {
         
         return tile.vertex.vertices(.tile).map {
 
-            let vector = $0.vector(lattice.lattice.lattice)
+            let vector = $0.vector(lattice.grid.lattice)
             
             return Vertex(.init(vector - offset),
                           color)
