@@ -9,12 +9,12 @@ import Apiary
 import Deltille
 import Lattice
 
-internal class EditorScene: Scene {
+public class EditorScene: Scene {
     
     internal private(set) lazy var surface = Surface(grid.lattice)
     internal private(set) lazy var water = Water(grid.lattice)
     
-    override internal init(_ lattice: Double) {
+    override public init(_ lattice: Double) {
         
         super.init(lattice)
         
@@ -35,7 +35,7 @@ internal class EditorScene: Scene {
     }
 }
 
-internal extension EditorScene {
+public extension EditorScene {
     
     func merge(region: Region) {
         
@@ -58,7 +58,12 @@ internal extension EditorScene {
 
 // MARK: Surface
 
-internal extension EditorScene {
+public extension EditorScene {
+    
+    func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
+        
+        surface.value(for: key)
+    }
     
     func set(surface biome: Biome,
              _ elevation: Int,
@@ -82,7 +87,12 @@ internal extension EditorScene {
 
 // MARK: Water
 
-internal extension EditorScene {
+public extension EditorScene {
+    
+    func sample(water key: Triangle) -> WaterTile? {
+        
+        water.value(for: key)
+    }
     
     func set(water fluid: Fluid,
              _ elevation: Int,
