@@ -24,31 +24,6 @@ internal class SurfaceSystem: LatticeSystem {
 
 internal extension SurfaceSystem {
     
-//    func clean(_ chunk: SurfaceChunk,
-//               _ sieve: Triangle.Sieve,
-//               _ wedge: DataStoreWedge<Triangle.Vertex, SurfaceVertex>) -> Bool {
-//
-//        print("Cleaning surface chunk: \(chunk.boundingVolume.tile.id)")
-//
-//        let color = SIMD4<Float>(1.0, 0.0, 0.0, 1.0)
-//
-//        let origin = chunk.boundingVolume.tile.transpose(.chunk,
-//                                                         .tile)
-//
-//        let offset = origin.vertex.vector(chunk.lattice.lattice)
-//
-//        let vertices = sieve.tiles.flatMap {
-//
-//            render(tile: $0,
-//                   values: [:],
-//                   offset: offset)
-//        }
-//
-//        chunk.mesh.mesh = Mesh(vertices)
-//
-//        return true
-//    }
-    
     func clean(_ chunk: SurfaceChunk,
                _ sieve: Triangle.Sieve,
                _ wedge: DataStoreWedge<Triangle.Vertex, SurfaceVertex>) -> Bool {
@@ -56,7 +31,7 @@ internal extension SurfaceSystem {
         let weave = wedge.weave(sieve)
         
         guard !weave.isEmpty else { return false }
-        print("Rendering chunk: \(chunk.boundingVolume.tile.id)")
+        
         let origin = chunk.boundingVolume.tile.transpose(.chunk,
                                                          .tile)
         
@@ -81,19 +56,19 @@ private extension SurfaceSystem {
                 values: [Triangle.Vertex: SurfaceVertex],
                 offset: Vector) -> [Apiary.Vertex] {
         
-        print("Rendering surface tile: \(tile.id)")
-        
         let pattern = tile.pattern
-        let s0 = tile.stencil(.tile,
-                              lattice.grid.lattice)
-        let s1 = Triangle.Stencil(v0: s0.v1,
-                                  v1: s0.v2,
-                                  v2: s0.v0)
-        let s2 = Triangle.Stencil(v0: s0.v2,
-                                  v1: s0.v0,
-                                  v2: s0.v1)
+        let stencil = tile.stencil(.tile,
+                                   lattice.grid.lattice)
         
-        let i = 0 // (abs(tile.vertex.identifier) % 3)
+        let stencils = [stencil,
+                        .init(v0: stencil.v1,
+                              v1: stencil.v2,
+                              v2: stencil.v0),
+                        .init(v0: stencil.v2,
+                              v1: stencil.v0,
+                              v2: stencil.v1)]
+        
+        let i = (abs(tile.vertex.identifier) % 3)
         let j = (i + 1) % 3
         let k = (i + 2) % 3
         
@@ -112,6 +87,10 @@ private extension SurfaceSystem {
         let k0 = pattern.kites[i]
         let k1 = pattern.kites[j]
         let k2 = pattern.kites[k]
+        
+        let s0 = stencils[i]
+        let s1 = stencils[j]
+        let s2 = stencils[k]
         
         let pairs = [(k0, s0, v0),
                      (k1, s1, v1),

@@ -28,8 +28,6 @@ internal extension WaterSystem {
                _: Triangle.Sieve,
                _ wedge: DataStoreWedge<Triangle, WaterTile>) -> Bool {
         
-        print("Cleaning water chunk: \(chunk.boundingVolume.tile.id)")
-        
         let origin = chunk.boundingVolume.tile.transpose(.chunk,
                                                          .tile)
         
@@ -51,8 +49,6 @@ internal extension WaterSystem {
     
     func render(tile: WaterTile,
                 offset: Vector) -> [Apiary.Vertex] {
-        
-        print("Rendering water tile: \(tile.vertex.id)")
         
         let biome = tile.fluid.water.color(for: tile.vertex.identifier,
                                            [.primary,
