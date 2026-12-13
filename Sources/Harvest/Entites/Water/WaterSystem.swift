@@ -25,8 +25,13 @@ internal class WaterSystem: LatticeSystem {
 internal extension WaterSystem {
     
     func clean(_ chunk: WaterChunk,
-               _: Triangle.Sieve,
+               _ sieve: Triangle.Sieve,
                _ wedge: DataStoreWedge<Triangle, WaterTile>) -> Bool {
+        
+        let scene = lattice.parent as? EditorScene
+        
+        let surfaceWedge = scene?.surface.store.wedge(for: sieve)
+        let weave = surfaceWedge?.weave(sieve)
         
         let origin = chunk.boundingVolume.tile.transpose(.chunk,
                                                          .tile)
@@ -35,8 +40,10 @@ internal extension WaterSystem {
         
         let vertices = wedge.data.flatMap {
             
-            render(tile: $0.value,
-                   offset: offset)
+            let surface = weave?.value(for: $0.key)
+            
+            return render(tile: $0.value,
+                          offset: offset)
         }
         
         chunk.model = .init(.init(vertices))
@@ -50,10 +57,10 @@ internal extension WaterSystem {
     func render(tile: WaterTile,
                 offset: Vector) -> [Apiary.Vertex] {
         
-        let biome = tile.fluid.water.color(for: tile.vertex.identifier,
-                                           [.primary,
-                                            .secondary,
-                                            .tertiary])
+        let biome = tile.fluid.colorPalette.color(for: tile.vertex.identifier,
+                                                  [.primary,
+                                                   .secondary,
+                                                   .tertiary])
         let color = SIMD4<Float>(Float(biome.r),
                                  Float(biome.g),
                                  Float(biome.b),

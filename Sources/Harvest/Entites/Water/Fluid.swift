@@ -6,6 +6,7 @@
 //
 
 import Alluvium
+import NSColorCrayola
 
 public enum Fluid: Int, CaseIterable, Codable, Identifiable, Sendable {
     
@@ -22,21 +23,21 @@ public enum Fluid: Int, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
-internal extension Fluid {
+public extension Fluid {
     
-    var water: ColorPalette {
+    var colorPalette: ColorPalette {
         
         switch self {
             
-        case .ocean: .init(.oceanPrimary,
-                           .oceanSecondary,
-                           .oceanTertiary,
-                           .oceanQuaternary)
+        case .ocean: .init(.init(.seaSerpent),
+                           .init(.seaGreen),
+                           .init(.robinsEggBlue),
+                           .init(.skyBlue))
             
-        case .river: .init(.riverPrimary,
-                           .riverSecondary,
-                           .riverTertiary,
-                           .riverQuaternary)
+        case .river: .init(.init(.pacificBlue),
+                           .init(.moonstone),
+                           .init(.lapisLazuli),
+                           .init(.greenSheen))
         }
     }
 }

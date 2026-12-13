@@ -5,6 +5,7 @@
 //
 
 import Alluvium
+import NSColorCrayola
 
 public enum Biome: Int, CaseIterable, Codable, Identifiable, Sendable {
     
@@ -31,46 +32,46 @@ public enum Biome: Int, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
-internal extension Biome {
+public extension Biome {
     
-    var biome: ColorPalette {
+    var colorPalette: ColorPalette {
         
         switch self {
             
-        case .boreal: .init(.borealPrimary,
-                            .borealSecondary,
-                            .borealTertiary,
-                            .borealQuaternary)
+        case .boreal: .init(.init(.rawUmber),
+                            .init(.rawSienna),
+                            .init(.apricot),
+                            .init(.absoluteZero))
             
-        case .chaparral: .init(.chaparralPrimary,
-                               .chaparralSecondary,
-                               .chaparralTertiary,
-                               .chaparralQuaternary)
+        case .chaparral: .init(.init(.bigFootFeet),
+                               .init(.bittersweet),
+                               .init(.bittersweetShimmer),
+                               .init(.bananaMania))
             
-        case .deciduous: .init(.deciduousPrimary,
-                               .deciduousSecondary,
-                               .deciduousTertiary,
-                               .deciduousQuaternary)
+        case .deciduous: .init(.init(.asparagus),
+                               .init(.eucalyptus),
+                               .init(.mountainMeadow),
+                               .init(.peridot))
             
-        case .prairie: .init(.prairiePrimary,
-                             .prairieSecondary,
-                             .prairieTertiary,
-                             .prairieQuaternary)
+        case .prairie: .init(.init(.orangeYellow),
+                             .init(.sunglow),
+                             .init(.sunsetPearl),
+                             .init(.winterSky))
             
-        case .rainforest: .init(.rainforestPrimary,
-                                .rainforestSecondary,
-                                .rainforestTertiary,
-                                .rainforestQuaternary)
+        case .rainforest: .init(.init(.leatherJacket),
+                                .init(.tropicalRainForest),
+                                .init(.fern),
+                                .init(.fieryRose))
             
-        case .scrubland: .init(.scrublandPrimary,
-                               .scrublandSecondary,
-                               .scrublandTertiary,
-                               .scrublandQuaternary)
+        case .scrubland: .init(.init(.orchidPearl),
+                               .init(.mulberry),
+                               .init(.mauvelous),
+                               .init(.green))
             
-        case .tundra: .init(.tundraPrimary,
-                            .tundraSecondary,
-                            .tundraTertiary,
-                            .tundraQuaternary)
+        case .tundra: .init(.init(.midnightBlue),
+                            .init(.sapphire),
+                            .init(.cornflower),
+                            .init(.brightYellow))
         }
     }
 }

@@ -102,10 +102,10 @@ private extension SurfaceSystem {
             
             guard let value else { return }
             
-            let biome = value.biome.biome.color(for: value.vertex.identifier,
-                                                [.primary,
-                                                 .secondary,
-                                                 .tertiary])
+            let biome = value.biome.colorPalette.color(for: value.vertex.identifier,
+                                                       [.primary,
+                                                        .secondary,
+                                                        .tertiary])
             let color = SIMD4<Float>(Float(biome.r),
                                      Float(biome.g),
                                      Float(biome.b),
