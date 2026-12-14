@@ -5,8 +5,16 @@
 //  Created by Zack Brown on 14/12/2026.
 //
 
+import Alluvium
 import Deltille
 import Foundation
+import Proscenium
+
+public protocol SceneManagerDataSource: AnyObject {
+    
+    func sceneManager(_ manager: SceneManager,
+                      regionFor tile: Triangle) -> Region?
+}
 
 public protocol SceneManagerDelegate: AnyObject {
     
@@ -20,16 +28,27 @@ public protocol SceneManagerDelegate: AnyObject {
 @MainActor
 public class SceneManager {
     
+    private(set) public var focus: Triangle = .zero
+    
     public let scene: EditorScene
+    private(set) public lazy var view = with(SceneView(eventHandler: self)) {
+        
+        $0.translatesAutoresizingMaskIntoConstraints = false
+        $0.scene = scene
+    }
+    
     private let undoManager: UndoManager?
+    private weak var dataSource: SceneManagerDataSource?
     private weak var delegate: SceneManagerDelegate?
     
     public init(_ lattice: Double = 1.0,
                 _ undoManager: UndoManager?,
+                _ dataSource: SceneManagerDataSource,
                 _ delegate: SceneManagerDelegate) {
         
         self.scene = .init(lattice)
         self.undoManager = undoManager
+        self.dataSource = dataSource
         self.delegate = delegate
     }
 }
@@ -39,6 +58,8 @@ private extension SceneManager {
     func apply(_ command: EditorCommand) {
         
         command.apply(in: scene)
+        
+        view.becomeDirty()
         
         undoManager?.registerUndo(withTarget: self) { target in
             
@@ -53,6 +74,8 @@ private extension SceneManager {
         
         command.undo(in: scene)
         
+        view.becomeDirty()
+        
         undoManager?.registerUndo(withTarget: self) { target in
             
             target.apply(command)
@@ -60,6 +83,28 @@ private extension SceneManager {
         
         delegate?.sceneManager(self,
                                didUndo: command)
+    }
+}
+
+public extension SceneManager {
+ 
+    func focus(_ tile: Triangle,
+               _ scale: Scale) {
+        
+        view.focus(tile,
+                   scale)
+    }
+    
+    func reload() {
+        
+        for tile in focus.disc(1) {
+            
+            print("Loading: \(tile.id)")
+            guard let region = dataSource?.sceneManager(self,
+                                                        regionFor: tile) else { continue }
+            print("Merging: \(region.triangle.id)")
+            scene.merge(region: region)
+        }
     }
 }
 
@@ -114,5 +159,17 @@ public extension SceneManager {
         
         apply(.water(old: oldValue,
                      new: newValue))
+    }
+}
+
+extension SceneManager: @MainActor SceneViewEventHandler {
+    
+    public func sceneView(didMoveFocus view: SceneView,
+                          from previous: Triangle,
+                          to focus: Triangle) {
+        
+        self.focus = focus
+        
+        reload()
     }
 }

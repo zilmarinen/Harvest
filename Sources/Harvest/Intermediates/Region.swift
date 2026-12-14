@@ -48,8 +48,7 @@ public extension Region {
     
     var isEmpty: Bool {
         
-        (surface?.isEmpty ?? true) &&
-            (water?.isEmpty ?? true)
+        (surface?.isEmpty ?? true) && (water?.isEmpty ?? true)
     }
 }
 
