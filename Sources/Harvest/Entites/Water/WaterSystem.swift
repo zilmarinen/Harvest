@@ -66,11 +66,13 @@ internal extension WaterSystem {
                                  Float(biome.b),
                                  Float(biome.a))
         
+        let elevation = Vector(0.0, Double(tile.elevation) - 0.1, 0.0)
+        
         return tile.vertex.vertices(.tile).map {
             
             let vector = $0.vector(lattice.grid.lattice)
             
-            return Vertex(.init(vector - offset),
+            return Vertex(.init(vector - offset + elevation),
                           color)
         }
     }
