@@ -14,7 +14,7 @@ public class EditorScene: Scene {
     internal private(set) lazy var surface = Surface(grid.lattice)
     internal private(set) lazy var water = Water(grid.lattice)
     
-    override public init(_ lattice: Double) {
+    override internal init(_ lattice: Double) {
         
         super.init(lattice)
         
@@ -58,7 +58,7 @@ public extension EditorScene {
 
 // MARK: Surface
 
-public extension EditorScene {
+internal extension EditorScene {
     
     func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
         
@@ -87,7 +87,7 @@ public extension EditorScene {
 
 // MARK: Water
 
-public extension EditorScene {
+internal extension EditorScene {
     
     func sample(water key: Triangle) -> WaterTile? {
         
