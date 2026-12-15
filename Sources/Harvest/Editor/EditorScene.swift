@@ -14,7 +14,7 @@ public class EditorScene: Scene {
     internal private(set) lazy var surface = Surface(grid.lattice)
     internal private(set) lazy var water = Water(grid.lattice)
     
-    override internal init(_ lattice: Double) {
+    override public init(_ lattice: Double) {
         
         super.init(lattice)
         
