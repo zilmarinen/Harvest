@@ -35,6 +35,8 @@ public class EditorScene: Scene {
     }
 }
 
+// MARK: Regions
+
 public extension EditorScene {
     
     func merge(region: Region) {
@@ -58,7 +60,16 @@ public extension EditorScene {
 
 // MARK: Surface
 
-internal extension EditorScene {
+public extension EditorScene {
+    
+    func remove(surface keys: Set<Triangle.Vertex>) {
+        
+        surface.remove(keys)
+        
+        let tiles = keys.tiles
+        
+        water.propagate(tiles)
+    }
     
     func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
         
@@ -87,7 +98,12 @@ internal extension EditorScene {
 
 // MARK: Water
 
-internal extension EditorScene {
+public extension EditorScene {
+    
+    func remove(water keys: Set<Triangle>) {
+        
+        water.remove(keys)
+    }
     
     func sample(water key: Triangle) -> WaterTile? {
         
@@ -100,7 +116,7 @@ internal extension EditorScene {
         
         guard elevation > 0 else {
             
-            return water.remove([key])
+            return remove(water: [key])
         }
         
         water.set(.init(vertex: key,
