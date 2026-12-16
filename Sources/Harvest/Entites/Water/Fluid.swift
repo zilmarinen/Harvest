@@ -5,9 +5,6 @@
 //  Created by Zack Brown on 30/10/2026.
 //
 
-import Alluvium
-import NSColorCrayola
-
 public enum Fluid: Int, CaseIterable, Codable, Identifiable, Sendable {
     
     case ocean
@@ -29,15 +26,15 @@ public extension Fluid {
         
         switch self {
             
-        case .ocean: .init(.init(.seaSerpent),
-                           .init(.seaGreen),
-                           .init(.robinsEggBlue),
-                           .init(.skyBlue))
+        case .ocean: .init(.seaSerpent,
+                           .seaGreen,
+                           .robinsEggBlue,
+                           .skyBlue)
             
-        case .river: .init(.init(.pacificBlue),
-                           .init(.moonstone),
-                           .init(.lapisLazuli),
-                           .init(.greenSheen))
+        case .river: .init(.pacificBlue,
+                           .moonstone,
+                           .lapisLazuli,
+                           .greenSheen)
         }
     }
 }

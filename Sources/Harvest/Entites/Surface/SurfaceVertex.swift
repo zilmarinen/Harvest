@@ -19,3 +19,14 @@ public struct SurfaceVertex: DataStoreValue {
     public let biome: Biome
     public let elevation: Int
 }
+
+public extension SurfaceVertex {
+    
+    init(empty vertex: Triangle.Vertex) {
+        
+        self.init(vertex: vertex,
+                  footprint: [vertex],
+                  biome: .boreal,
+                  elevation: 0)
+    }
+}

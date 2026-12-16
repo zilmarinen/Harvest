@@ -5,7 +5,6 @@
 //  Created by Zack Brown on 07/12/2026.
 //
 
-import Alluvium
 import Apiary
 import Bivouac
 import Deltille
@@ -57,14 +56,11 @@ internal extension WaterSystem {
     func render(tile: WaterTile,
                 offset: Vector) -> [Apiary.Vertex] {
         
-        let biome = tile.fluid.colorPalette.color(for: tile.vertex.identifier,
+        let fluid = tile.fluid.colorPalette.color(for: tile.vertex.identifier,
                                                   [.primary,
                                                    .secondary,
                                                    .tertiary])
-        let color = SIMD4<Float>(Float(biome.r),
-                                 Float(biome.g),
-                                 Float(biome.b),
-                                 Float(biome.a))
+        let color = SIMD4<Float>(fluid)
         
         let elevation = Vector(0.0, Double(tile.elevation) - 0.1, 0.0)
         

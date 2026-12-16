@@ -4,9 +4,6 @@
 //  Created by Zack Brown on 17/10/2025.
 //
 
-import Alluvium
-import NSColorCrayola
-
 public enum Biome: Int, CaseIterable, Codable, Identifiable, Sendable {
     
     case boreal
@@ -38,40 +35,40 @@ public extension Biome {
         
         switch self {
             
-        case .boreal: .init(.init(.rawUmber),
-                            .init(.rawSienna),
-                            .init(.apricot),
-                            .init(.absoluteZero))
+        case .boreal: .init(.rawUmber,
+                            .rawSienna,
+                            .apricot,
+                            .absoluteZero)
             
-        case .chaparral: .init(.init(.bigFootFeet),
-                               .init(.bittersweet),
-                               .init(.bittersweetShimmer),
-                               .init(.bananaMania))
+        case .chaparral: .init(.bigFootFeet,
+                               .bittersweet,
+                               .bittersweetShimmer,
+                               .bananaMania)
             
-        case .deciduous: .init(.init(.asparagus),
-                               .init(.eucalyptus),
-                               .init(.mountainMeadow),
-                               .init(.peridot))
+        case .deciduous: .init(.asparagus,
+                               .eucalyptus,
+                               .mountainMeadow,
+                               .peridot)
             
-        case .prairie: .init(.init(.orangeYellow),
-                             .init(.sunglow),
-                             .init(.sunsetPearl),
-                             .init(.winterSky))
+        case .prairie: .init(.orangeYellow,
+                             .sunglow,
+                             .sunsetPearl,
+                             .winterSky)
             
-        case .rainforest: .init(.init(.leatherJacket),
-                                .init(.tropicalRainForest),
-                                .init(.fern),
-                                .init(.fieryRose))
+        case .rainforest: .init(.leatherJacket,
+                                .tropicalRainForest,
+                                .fern,
+                                .fieryRose)
             
-        case .scrubland: .init(.init(.orchidPearl),
-                               .init(.mulberry),
-                               .init(.mauvelous),
-                               .init(.green))
+        case .scrubland: .init(.orchidPearl,
+                               .mulberry,
+                               .mauvelous,
+                               .green)
             
-        case .tundra: .init(.init(.midnightBlue),
-                            .init(.sapphire),
-                            .init(.cornflower),
-                            .init(.brightYellow))
+        case .tundra: .init(.midnightBlue,
+                            .sapphire,
+                            .cornflower,
+                            .brightYellow)
         }
     }
 }

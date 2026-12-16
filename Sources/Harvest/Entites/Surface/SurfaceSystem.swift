@@ -5,7 +5,6 @@
 //  Created by Zack Brown on 07/12/2026.
 //
 
-import Alluvium
 import Apiary
 import Bivouac
 import Deltille
@@ -106,10 +105,7 @@ private extension SurfaceSystem {
                                                        [.primary,
                                                         .secondary,
                                                         .tertiary])
-            let color = SIMD4<Float>(Float(biome.r),
-                                     Float(biome.g),
-                                     Float(biome.b),
-                                     Float(biome.a))
+            let color = SIMD4<Float>(biome)
             
             let elevation = Vector(0.0, Double(value.elevation), 0.0)
             
