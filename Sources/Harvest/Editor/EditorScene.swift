@@ -62,14 +62,6 @@ public extension EditorScene {
 
 public extension EditorScene {
     
-    func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
-        
-        surface.value(for: key)
-    }
-}
-
-internal extension EditorScene {
-    
     func remove(surface keys: Set<Triangle.Vertex>) {
         
         surface.remove(keys)
@@ -77,6 +69,11 @@ internal extension EditorScene {
         let tiles = keys.tiles
         
         water.propagate(tiles)
+    }
+    
+    func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
+        
+        surface.value(for: key)
     }
     
     func set(surface value: SurfaceVertex) {
@@ -98,17 +95,14 @@ internal extension EditorScene {
 
 public extension EditorScene {
     
-    func sample(water key: Triangle) -> WaterTile? {
-        
-        water.value(for: key)
-    }
-}
-
-internal extension EditorScene {
-    
     func remove(water keys: Set<Triangle>) {
         
         water.remove(keys)
+    }
+    
+    func sample(water key: Triangle) -> WaterTile? {
+        
+        water.value(for: key)
     }
     
     func set(water value: WaterTile) {

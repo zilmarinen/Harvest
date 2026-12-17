@@ -1,5 +1,5 @@
 {
-  "originHash" : "15e47445cda6dc2de036b171f8941c63bb243051bf94c968cc16100f1750deb8",
+  "originHash" : "a71e684f6d54870615bf56cc871be57cd69a632514f6fc46da992c858c2afea2",
   "pins" : [
     {
       "identity" : "euclid",
@@ -7,7 +7,7 @@
       "location" : "https://github.com/nicklockwood/Euclid.git",
       "state" : {
         "branch" : "main",
-        "revision" : "0409eab36ce4e726e5c66f8885500fb97b030994"
+        "revision" : "f358dc3f4c230a8e2306e1eb7097b170e2c10719"
       }
     },
     {
@@ -25,7 +25,7 @@
       "location" : "https://github.com/apple/swift-collections.git",
       "state" : {
         "branch" : "main",
-        "revision" : "f96b909e1a9e469620bc5037c1e24e00153f376f"
+        "revision" : "c423e344e9d88520855da70b8e51c38624895e8b"
       }
     }
   ],

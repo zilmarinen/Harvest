@@ -29,4 +29,14 @@ public extension SurfaceVertex {
                   biome: .boreal,
                   elevation: 0)
     }
+    
+    init(_ vertex: Triangle.Vertex,
+         _ biome: Biome,
+         _ elevation: Int) {
+        
+        self.init(vertex: vertex,
+                  footprint: [vertex],
+                  biome: biome,
+                  elevation: elevation)
+    }
 }
