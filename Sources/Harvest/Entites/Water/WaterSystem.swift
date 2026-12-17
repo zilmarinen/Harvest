@@ -60,7 +60,10 @@ internal extension WaterSystem {
                                                   [.primary,
                                                    .secondary,
                                                    .tertiary])
-        let color = SIMD4<Float>(fluid)
+        let color = SIMD4<Float>(Float(fluid.r),
+                                 Float(fluid.g),
+                                 Float(fluid.b),
+                                 Float(fluid.a))
         
         let elevation = Vector(0.0, Double(tile.elevation) - 0.1, 0.0)
         

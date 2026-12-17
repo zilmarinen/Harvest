@@ -14,7 +14,7 @@ public class EditorScene: Scene {
     internal private(set) lazy var surface = Surface(grid.lattice)
     internal private(set) lazy var water = Water(grid.lattice)
     
-    override public init(_ lattice: Double) {
+    override public init(_ lattice: Double = 1.0) {
         
         super.init(lattice)
         
@@ -62,6 +62,14 @@ public extension EditorScene {
 
 public extension EditorScene {
     
+    func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
+        
+        surface.value(for: key)
+    }
+}
+
+internal extension EditorScene {
+    
     func remove(surface keys: Set<Triangle.Vertex>) {
         
         surface.remove(keys)
@@ -71,26 +79,16 @@ public extension EditorScene {
         water.propagate(tiles)
     }
     
-    func sample(surface key: Triangle.Vertex) -> SurfaceVertex? {
+    func set(surface value: SurfaceVertex) {
         
-        surface.value(for: key)
-    }
-    
-    func set(surface biome: Biome,
-             _ elevation: Int,
-             for key: Triangle.Vertex) {
-        
-        guard elevation > 0 else {
+        guard value.elevation > 0 else {
             
-            return surface.remove([key])
+            return remove(surface: value.footprint)
         }
         
-        surface.set(.init(vertex: key,
-                          footprint: [key],
-                          biome: biome,
-                          elevation: elevation))
+        surface.set(value)
         
-        let tiles = Set(key.tiles)
+        let tiles = Set(value.vertex.tiles)
         
         water.propagate(tiles)
     }
@@ -100,28 +98,26 @@ public extension EditorScene {
 
 public extension EditorScene {
     
+    func sample(water key: Triangle) -> WaterTile? {
+        
+        water.value(for: key)
+    }
+}
+
+internal extension EditorScene {
+    
     func remove(water keys: Set<Triangle>) {
         
         water.remove(keys)
     }
     
-    func sample(water key: Triangle) -> WaterTile? {
+    func set(water value: WaterTile) {
         
-        water.value(for: key)
-    }
-    
-    func set(water fluid: Fluid,
-             _ elevation: Int,
-             for key: Triangle) {
-        
-        guard elevation > 0 else {
+        guard value.elevation > 0 else {
             
-            return remove(water: [key])
+            return remove(water: value.footprint)
         }
         
-        water.set(.init(vertex: key,
-                        footprint: [key],
-                        fluid: fluid,
-                        elevation: elevation))
+        water.set(value)
     }
 }

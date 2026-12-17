@@ -105,7 +105,10 @@ private extension SurfaceSystem {
                                                        [.primary,
                                                         .secondary,
                                                         .tertiary])
-            let color = SIMD4<Float>(biome)
+            let color = SIMD4<Float>(Float(biome.r),
+                                     Float(biome.g),
+                                     Float(biome.b),
+                                     Float(biome.a))
             
             let elevation = Vector(0.0, Double(value.elevation), 0.0)
             
