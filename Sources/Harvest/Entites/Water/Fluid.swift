@@ -32,7 +32,7 @@ public extension Fluid {
                            .skyBlue)
             
         case .river: .init(.pacificBlue,
-                           .moonstone,
+                           .turquoisePearl,
                            .lapisLazuli,
                            .greenSheen)
         }

@@ -19,3 +19,25 @@ public struct WaterTile: DataStoreValue {
     public let fluid: Fluid
     public let elevation: Int
 }
+
+public extension WaterTile {
+    
+    init(empty vertex: Triangle,
+         _ fluid: Fluid = .ocean) {
+        
+        self.init(vertex: vertex,
+                  footprint: [vertex],
+                  fluid: fluid,
+                  elevation: 0)
+    }
+    
+    init(_ vertex: Triangle,
+         _ fluid: Fluid,
+         _ elevation: Int) {
+        
+        self.init(vertex: vertex,
+                  footprint: [vertex],
+                  fluid: fluid,
+                  elevation: elevation)
+    }
+}

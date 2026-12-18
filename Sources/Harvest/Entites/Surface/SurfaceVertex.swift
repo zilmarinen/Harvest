@@ -22,11 +22,12 @@ public struct SurfaceVertex: DataStoreValue {
 
 public extension SurfaceVertex {
     
-    init(empty vertex: Triangle.Vertex) {
+    init(empty vertex: Triangle.Vertex,
+         _ biome: Biome = .boreal) {
         
         self.init(vertex: vertex,
                   footprint: [vertex],
-                  biome: .boreal,
+                  biome: biome,
                   elevation: 0)
     }
     
